@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiko • Sukun Global Universe V30</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --surface: #1c2541;
+      --surface-2: #273459;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #5bc0be;
+      --accent-text: #042f2e;
+      --ok: #22c55e;
+      --border: rgba(148, 163, 184, 0.25);
+      --radius: 16px;
+      --cloud-opacity: 0.55;
+    }
+
+    body[data-theme="aurora"] {
+      --bg: #0b132b; --surface: #1c2541; --surface-2: #273459;
+      --text: #f8fafc; --muted: #cbd5e1; --accent: #5bc0be; --accent-text: #042f2e;
+    }
+    body[data-theme="forest"] {
+      --bg: #0d1f18; --surface: #163327; --surface-2: #1f4636;
+      --text: #f0fdf4; --muted: #bbf7d0; --accent: #4ade80; --accent-text: #052e16;
+    }
+    body[data-theme="dusk"] {
+      --bg: #1a1025; --surface: #2a193d; --surface-2: #392252;
+      --text: #faf5ff; --muted: #e9d5ff; --accent: #c084fc; --accent-text: #2e1065;
+    }
+    body[data-theme="zen"] {
+      --bg: #141817; --surface: #1f2624; --surface-2: #2b3431;
+      --text: #f7fee7; --muted: #d9f99d; --accent: #a3e635; --accent-text: #1a2e05;
+    }
+    body[data-theme="warm-dusk"] {
+      --bg: #231712; --surface: #36231b; --surface-2: #482f24;
+      --text: #fff7ed; --muted: #fed7aa; --accent: #fb923c; --accent-text: #431407;
+    }
+    body[data-theme="botanical"] {
+      --bg: #101e19; --surface: #1b3028; --surface-2: #254137;
+      --text: #f0fdfa; --muted: #99f6e4; --accent: #2dd4bf; --accent-text: #042f2e;
+    }
+    body[data-theme="celestial-gold"] {
+      --bg: #171426; --surface: #25203b; --surface-2: #332c52;
+      --text: #fefce8; --muted: #fde68a; --accent: #fbbf24; --accent-text: #422006;
+    }
+    body[data-theme="sakura-mist"] {
+      --bg: #22151d; --surface: #34202c; --surface-2: #462b3b;
+      --text: #fdf2f8; --muted: #fbcfe8; --accent: #f472b6; --accent-text: #500724;
+    }
+
+    body[data-day="true"] {
+      --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef2f6;
+      --text: #0f172a; --muted: #475569; --border: rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.25s ease, color 0.25s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .cloud-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden; opacity: var(--cloud-opacity); transition: opacity 0.35s ease;
+    }
+    .cloud {
+      position: absolute; border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
+      filter: blur(18px); animation: driftCloud linear infinite;
+    }
+    .cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 999px; background: inherit; }
+    .cloud::before { width: 58%; height: 120%; top: -35%; left: 16%; }
+    .cloud::after { width: 46%; height: 100%; top: -22%; right: 14%; }
+    .cloud.c1 { width: 240px; height: 76px; top: 8%; left: -260px; animation-duration: 58s; }
+    .cloud.c2 { width: 320px; height: 92px; top: 34%; left: -340px; animation-duration: 78s; animation-delay: -22s; }
+    .cloud.c3 { width: 210px; height: 68px; top: 68%; left: -230px; animation-duration: 66s; animation-delay: -41s; }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 420px)); }
+    }
+
+    .container {
+      position: relative; z-index: 1; max-width: 1040px;
+      margin: 0 auto; padding: 16px; display: grid; gap: 14px;
+    }
+
+    .card {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+    }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    h1 { margin: 0; font-size: 1.32rem; color: var(--text); }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button, select, input, textarea {
+      min-height: 44px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 0.93rem; padding: 8px 12px;
+    }
+    select option { background: var(--surface); color: var(--text); }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+    button.ok { background: rgba(34, 197, 94, 0.18); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    button.ai-btn {
+      background: linear-gradient(135deg, rgba(91, 192, 190, 0.24), rgba(192, 132, 252, 0.24));
+      border-color: var(--accent); color: var(--text); font-weight: 700;
+    }
+    button.active-filter, button.checked-pill {
+      border-color: var(--ok); background: rgba(34, 197, 94, 0.16); color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--ok);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+
+    .fun-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: grid; gap: 8px;
+    }
+
+    .badge {
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 600;
+    }
+
+    .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .step-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid transparent;
+    }
+    .step-item.active { border-color: var(--accent); }
+    .step-item.done .step-title { text-decoration: line-through; color: var(--muted); }
+    .step-main { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .step-title { word-break: break-word; }
+    .step-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.78rem; color: var(--muted); }
+
+    .timer-display { font-size: 2.1rem; font-weight: 800; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
+    .dict-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+    .dict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+    .snapshots { display: grid; gap: 8px; margin-top: 8px; }
+    .snap-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 0.88rem; }
+    .toast { min-height: 22px; color: var(--ok); font-size: 0.9rem; font-weight: 600; }
+  </style>
+</head>
+<body data-theme="aurora" data-day="false">
+  <div class="cloud-layer" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+
+  <div class="container">
+    <section class="card topbar">
+      <div>
+        <h1 id="appTitle">Tiko • Sukun Global Universe V30</h1>
+        <div class="sub" id="clockInfo"></div>
+      </div>
+      <div class="row">
+        <select id="countrySelect" aria-label="32 Countries & Capitals">
+          <optgroup label="الخليج العربي • Gulf Capitals">
+            <option value="IQ">🇮🇶 العراق • بغداد / الموصل</option>
+            <option value="SA">🇸🇦 السعودية • الرياض</option>
+            <option value="AE">🇦🇪 الإمارات • أبوظبي / دبي</option>
+            <option value="QA">🇶🇦 قطر • الدوحة</option>
+            <option value="KW">🇰🇼 الكويت • مدينة الكويت</option>
+            <option value="BH">🇧🇭 البحرين • المنامة</option>
+            <option value="OM">🇴🇲 عُمان • مسقط</option>
+          </optgroup>
+          <optgroup label="عواصم عربية • Arab Capitals">
+            <option value="EG">🇪🇬 مصر • القاهرة</option>
+            <option value="JO">🇯🇴 الأردن • عمّان</option>
+            <option value="LB">🇱🇧 لبنان • بيروت</option>
+            <option value="MA">🇲🇦 المغرب • الرباط</option>
+            <option value="TN">🇹🇳 تونس • تونس</option>
+            <option value="DZ">🇩🇿 الجزائر • الجزائر</option>
+          </optgroup>
+          <optgroup label="عواصم ودول أجنبية • World Capitals">
+            <option value="DE">🇩🇪 ألمانيا • برلين (Deutsch)</option>
+            <option value="IN">🇮🇳 الهند • نيودلهي (English / हिन्दी)</option>
+            <option value="MX">🇲🇽 المكسيك • مكسيكو سيتي (Español)</option>
+            <option value="FR">🇫🇷 فرنسا • باريس (Français)</option>
+            <option value="ES">🇪🇸 إسبانيا • مدريد (Español)</option>
+            <option value="IT">🇮🇹 إيطاليا • روما (Italiano)</option>
+            <option value="GB">🇬🇧 بريطانيا • لندن (English)</option>
+            <option value="US">🇺🇸 أمريكا • واشنطن / نيويورك (English)</option>
+            <option value="CA">🇨🇦 كندا • أوتاوا (English / Français)</option>
+            <option value="BR">🇧🇷 البرازيل • برازيليا (Português)</option>
+            <option value="AR">🇦🇷 الأرجنتين • بوينس آيرس (Español)</option>
+            <option value="CN">🇨🇳 الصين • بكين / شنغهاي (中文)</option>
+            <option value="JP">🇯🇵 اليابان • طوكيو (日本語)</option>
+            <option value="KR">🇰🇷 كوريا • سيول (한국어)</option>
+            <option value="TR">🇹🇷 تركيا • أنقرة / إسطنبول (Türkçe)</option>
+            <option value="RU">🇷🇺 روسيا • موسكو (Русский)</option>
+            <option value="ID">🇮🇩 إندونيسيا • جاكرتا (Bahasa)</option>
+            <option value="TH">🇹🇭 تايلاند • بانكوك (ไทย)</option>
+            <option value="KE">🇰🇪 كينيا • نيروبي (Kiswahili / English)</option>
+          </optgroup>
+        </select>
+
+        <select id="langSelect" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="pt">Português</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="tr">Türkçe</option>
+          <option value="ru">Русский</option>
+          <option value="hi">हिन्दी</option>
+          <option value="id">Bahasa</option>
+          <option value="th">ไทย</option>
+          <option value="sw">Kiswahili</option>
+        </select>
+
+        <select id="themeSelect" aria-label="Theme Colors">
+          <option value="aurora">Aurora</option>
+          <option value="forest">Forest</option>
+          <option value="dusk">Dusk</option>
+          <option value="zen">Zen</option>
+          <option value="warm-dusk">Warm Dusk</option>
+          <option value="botanical">Botanical</option>
+          <option value="celestial-gold">Celestial Gold</option>
+          <option value="sakura-mist">Sakura Mist</option>
+        </select>
+
+        <button id="cloudBtn" type="button"></button>
+        <button id="autoDayBtn" type="button"></button>
+        <button id="shareBtn" class="primary" type="button"></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <strong id="aiHeading"></strong>
+        <div class="row">
+          <button id="aiPrioritizeBtn" class="ai-btn" type="button"></button>
+          <button id="aiCalmRefineBtn" class="ai-btn" type="button"></button>
+          <button id="countryTasksBtn" class="ok" type="button"></button>
+        </div>
+      </div>
+      <form id="aiGoalForm" class="row">
+        <input id="aiGoalInput" type="text" style="flex:1; min-width:220px;" />
+        <select id="aiSlotSelect" aria-label="Schedule Slot">
+          <option value="now" id="optSlotNowAi"></option>
+          <option value="today" id="optSlotTodayAi"></option>
+          <option value="tomorrow" id="optSlotTomorrowAi"></option>
+          <option value="later" id="optSlotLaterAi"></option>
+        </select>
+        <button id="aiSplitBtn" class="primary" type="submit"></button>
+      </form>
+      <div id="aiInsightBox" class="sub" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <strong id="wellHeading"></strong>
+        <span class="badge" id="streakBadge"></span>
+      </div>
+      <div class="grid-3">
+        <div class="fun-box">
+          <strong id="bfTitle"></strong>
+          <div class="sub" id="breakfastText"></div>
+          <div class="row">
+            <button id="breakfastPickBtn" class="ai-btn" type="button"></button>
+            <button id="breakfastDoneBtn" class="ok" type="button"></button>
+          </div>
+        </div>
+
+        <div class="fun-box">
+          <strong id="spTitle"></strong>
+          <div class="sub" id="sportText"></div>
+          <div class="row">
+            <button id="sportPickBtn" class="ai-btn" type="button"></button>
+            <button id="sportDoneBtn" class="ok" type="button"></button>
+          </div>
+        </div>
+
+        <div class="fun-box">
+          <strong id="jyTitle"></strong>
+          <div class="sub" id="joyText"></div>
+          <div class="row">
+            <button id="joyPickBtn" class="primary" type="button"></button>
+            <button id="joyAddStepBtn" type="button"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+          <strong id="tasksHeading"></strong>
+          <span class="badge" id="countryBadge"></span>
+        </div>
+
+        <div id="currentFocusBox" class="step-item active" style="margin-bottom: 10px;">
+          <div class="step-main">
+            <span id="currentStepText" class="step-title"></span>
+            <div class="step-meta" id="currentStepMeta"></div>
+          </div>
+          <button id="completeCurrentBtn" class="ok" type="button"></button>
+        </div>
+
+        <form id="stepForm" class="row" style="margin-bottom: 10px;">
+          <input id="stepInput" type="text" required style="flex:1; min-width:170px;" />
+          <select id="stepSlotSelect" aria-label="Task Time Slot">
+            <option value="now" id="optSlotNow"></option>
+            <option value="today" id="optSlotToday"></option>
+            <option value="tomorrow" id="optSlotTomorrow"></option>
+            <option value="later" id="optSlotLater"></option>
+          </select>
+          <button id="addStepBtn" class="primary" type="submit"></button>
+        </form>
+
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+          <div class="row">
+            <button type="button" data-filter="all" class="filter-btn active-filter" id="filterAllBtn"></button>
+            <button type="button" data-filter="active" class="filter-btn" id="filterActiveBtn"></button>
+            <button type="button" data-filter="done" class="filter-btn" id="filterDoneBtn"></button>
+            <button type="button" data-filter="now" class="filter-btn" id="filterNowBtn"></button>
+            <button type="button" data-filter="today" class="filter-btn" id="filterTodayBtn"></button>
+            <button type="button" data-filter="tomorrow" class="filter-btn" id="filterTomorrowBtn"></button>
+            <button type="button" data-filter="later" class="filter-btn" id="filterLaterBtn"></button>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <button id="clearDoneBtn" type="button"></button>
+          <button id="resetTasksBtn" type="button"></button>
+        </div>
+
+        <ul id="stepsList" class="steps"></ul>
+        <div class="sub" id="progressSummary" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <strong id="timerHeading"></strong>
+          <button id="soundToggleBtn" type="button"></button>
+        </div>
+        <div id="timerDisplay" class="timer-display">25:00</div>
+        <div class="row" style="justify-content: center;">
+          <button id="startTimerBtn" class="primary" type="button"></button>
+          <button id="resetTimerBtn" type="button"></button>
+        </div>
+        <div class="row" style="justify-content: center; margin-top: 8px;">
+          <button type="button" class="preset-btn" data-min="15">15m</button>
+          <button type="button" class="preset-btn" data-min="25">25m</button>
+          <button type="button" class="preset-btn" data-min="45">45m</button>
+        </div>
+        <div class="row" style="justify-content: center; margin-top: 10px;">
+          <button type="button" class="sound-btn" data-sound="chime" id="sndChimeBtn"></button>
+          <button type="button" class="sound-btn" data-sound="birds" id="sndBirdsBtn"></button>
+          <button type="button" class="sound-btn" data-sound="breeze" id="sndBreezeBtn"></button>
+          <button type="button" class="sound-btn" data-sound="wind" id="sndWindBtn"></button>
+          <button type="button" class="sound-btn" data-sound="rain" id="sndRainBtn"></button>
+          <button type="button" class="sound-btn" data-sound="night" id="sndNightBtn"></button>
+          <button id="stopSoundBtn" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <strong id="dictHeading"></strong>
+        <span class="badge" id="dictBadge"></span>
+      </div>
+      <div class="row">
+        <input id="dictSearchInput" type="text" style="flex:1; min-width:200px;" />
+        <select id="dictTopicSelect" aria-label="Dictionary Topic">
+          <option value="all" id="optTopicAll"></option>
+          <option value="sukun" id="optTopicSukun"></option>
+          <option value="sleep" id="optTopicSleep"></option>
+          <option value="morning" id="optTopicMorning"></option>
+          <option value="joy" id="optTopicJoy"></option>
+        </select>
+      </div>
+      <div id="dictResults" class="dict-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <strong id="sleepHeading"></strong>
+        <div class="row">
+          <input id="bedtimeInput" type="time" value="22:30" aria-label="Bedtime" />
+          <button id="calcSleepBtn" class="primary" type="button"></button>
+          <button id="sleepAudioBtn" class="ai-btn" type="button"></button>
+        </div>
+      </div>
+      <div id="sleepCyclesBox" class="sub" style="margin-bottom: 10px;"></div>
+      <div class="grid-3">
+        <div class="fun-box">
+          <strong id="tip1Title"></strong>
+          <div class="sub" id="tip1Body"></div>
+        </div>
+        <div class="fun-box">
+          <strong id="tip2Title"></strong>
+          <div class="sub" id="tip2Body"></div>
+        </div>
+        <div class="fun-box">
+          <strong id="tip3Title"></strong>
+          <div class="sub" id="tip3Body"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between;">
+        <strong id="snapHeading"></strong>
+        <div class="row">
+          <button id="saveSnapBtn" class="primary" type="button"></button>
+          <button id="exportJsonBtn" type="button"></button>
+          <button id="exportMdBtn" type="button"></button>
+          <button id="exportTxtBtn" type="button"></button>
+          <button id="importBtn" type="button"></button>
+          <input id="importFile" type="file" accept=".json,.txt,.md" hidden />
+        </div>
+      </div>
+      <div id="snapshotsList" class="snapshots"></div>
+      <div id="toast" class="toast" style="margin-top:8px;"></div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_EN = {
+      sub: '32 Capitals & Countries • Gulf, Arab & World • Arabic & English Dictionary',
+      cloudOn: '☁️ Clouds: On', cloudOff: '☁️ Clouds: Off',
+      dayOn: '☀️ Day/Night: Auto', dayOff: '🌙 Day/Night: Manual',
+      shareSummary: 'Share Summary',
+      aiHeading: '✨ Smart Task & Goal Coach (Sukun AI)',
+      aiPrioritize: '🧠 Smart Sort', aiCalm: '🌿 Calm Tone', countryTasks: '🌍 Capital Tasks',
+      aiPlaceholder: 'Enter a goal or task to split into steps...',
+      aiSplit: '✨ Split Steps',
+      wellHeading: '🌅 Breakfast, Sports & Activity, Joy & Happiness',
+      streakPrefix: '✨ Streak:',
+      bfTitle: '🥣 Morning Breakfast', bfPick: '🥗 Pick Breakfast', bfDone: '✓ Breakfast Done',
+      spTitle: '🏃‍♀️ Sports & Activity', spPick: '⚡ Pick Activity', spDone: '✓ Workout Done',
+      jyTitle: '🎉 Joy & Happiness', jyPick: '✨ Joy Moment', jyAdd: '+ Add as Task',
+      tasksHeading: '📋 Capital & Country Tasks', doneBtn: '✓ Done', doneBadge: '✓ Done',
+      stepPlaceholder: 'Add a new task...', addBtn: 'Add',
+      slotNow: '⚡ Now', slotToday: '☀️ Today', slotTomorrow: '🌅 Tomorrow', slotLater: '🗓️ Later',
+      all: 'All', active: 'Active', done: 'Done', clearDone: 'Clear Done', resetTasks: '↺ Reset Sample Tasks',
+      allDoneMsg: 'All tasks completed calmly!', progressPrefix: 'Completed:', progressMid: 'of',
+      focusPrefix: 'Current Focus', focusSuffix: 'Est. time',
+      emptyFocusMsg: 'No tasks in this filter yet — add a task or reset sample tasks.',
+      emptyListMsg: 'No tasks match this view right now.',
+      timerHeading: '⏱️ Calm Timer & Sounds', soundOn: '🔔 Sound: On', soundOff: '🔕 Sound: Off',
+      startPause: 'Start / Pause', reset: 'Reset',
+      chime: '🔔 Bell Chime', rain: '🌧️ Rain', breeze: '🍃 Breeze', wind: '🌬️ Soft Wind', birds: '🐦 Morning Birds', night: '🌙 Gentle Night', stop: '⏹️ Stop',
+      dictHeading: '📖 Instant Morning Dictionary (Arabic • English)', dictBadge: 'Arabic / English',
+      dictSearch: 'Search a word in Arabic or English...',
+      tAll: 'All Words', tSukun: 'Peace & Calm', tSleep: 'Sleep & Rest', tMorning: 'Morning & Sport', tJoy: 'Joy & Work',
+      sleepHeading: '🌙 Bedtime & Deep Sleep Tips', calcSleep: '🛌 Sleep Cycles', sleepAudio: '🌌 Deep Sleep Sound',
+      sleepDefault: 'Choose your bedtime to calculate optimal wake times (90-minute sleep cycles).',
+      sleepResult: (a, b) => `Ideal wake times after a 15-min wind-down: ${a} (5 cycles) or ${b} (6 cycles / deep rest).`,
+      tip1T: '📵 Calm Mind Before Bed', tip1B: 'Dim screens 45 minutes before sleep and jot down three gratitude notes or tomorrow’s top item.',
+      tip2T: '🌡️ Quiet Cool Room', tip2B: 'Keep the bedroom quiet, airy, and slightly cool with slow breathing (4s inhale, 6s exhale).',
+      tip3T: '☕ Steady Daily Rhythm', tip3B: 'Avoid late caffeine and heavy meals near bedtime while keeping a consistent sleep schedule.',
+      snapHeading: '💾 Snapshots, Export & Share', saveSnap: 'Save Snapshot',
+      expJson: 'Share/Export JSON', expMd: 'Share/Export MD', expTxt: 'Share/Export TXT', importBtn: 'Import',
+      stepPart1: (v) => `Define first step for: ${v}`,
+      stepPart2: (v) => `Complete core work calmly: ${v}`,
+      stepPart3: (v) => `Review and finish: ${v}`,
+      breakfasts: [
+        'Warm oats with apple, cinnamon, and a glass of lemon water',
+        'Boiled eggs with whole-grain bread, tomatoes, and olive oil',
+        'Natural yogurt with nuts, dates, and a touch of honey'
+      ],
+      sports: [
+        '15-minute brisk walk with gentle neck and shoulder stretches',
+        'Deep breathing + 15 light squats + lower-back mobility',
+        '10-minute full-body morning stretch to boost circulation'
+      ],
+      joys: [
+        'Write down three happy moments or blessings you appreciate today',
+        'Listen to a joyful melody or natural soundscape for 5 minutes',
+        'Send a kind message of appreciation to someone you care about'
+      ]
+    };
+
+    const I18N = {
+      ar: {
+        sub: '32 عاصمة ودولة • خليجية وعربية وأجنبية • قاموس عربي وإنجليزي',
+        cloudOn: '☁️ السحابة: مفعّلة', cloudOff: '☁️ السحابة: متوقفة',
+        dayOn: '☀️ ليل/نهار: مفعّل', dayOff: '🌙 ليل/نهار: يدوي',
+        shareSummary: 'مشاركة الملخص',
+        aiHeading: '✨ التطوير الذكي للمهام والأهداف (Sukun AI)',
+        aiPrioritize: '🧠 ترتيب ذكي', aiCalm: '🌿 صياغة هادئة', countryTasks: '🌍 مهام العاصمة',
+        aiPlaceholder: 'اكتب هدفاً أو مهمة ليقسّمها الذكاء الاصطناعي إلى خطوات...',
+        aiSplit: '✨ تقسيم لخطوات',
+        wellHeading: '🌅 الإفطار، الرياضة والنشاط البدني، والمتعة والسعادة',
+        streakPrefix: '✨ سلسلة الإنجاز:',
+        bfTitle: '🥣 الإفطار الصباحي', bfPick: '🥗 اقتراح إفطار', bfDone: '✓ تم الإفطار',
+        spTitle: '🏃‍♀️ الرياضة والنشاط البدني', spPick: '⚡ نشاط رياضي', spDone: '✓ تمت الرياضة',
+        jyTitle: '🎉 المتعة والسعادة', jyPick: '✨ لحظة سعادة', jyAdd: '+ أضف كمهمة',
+        tasksHeading: '📋 مهام العاصمة والدولة', doneBtn: '✓ إنجاز', doneBadge: '✓ تم الإنجاز',
+        stepPlaceholder: 'أضف مهمة جديدة...', addBtn: 'إضافة',
+        slotNow: '⚡ الآن', slotToday: '☀️ اليوم', slotTomorrow: '🌅 غداً', slotLater: '🗓️ لاحقاً',
+        all: 'الكل', active: 'النشط', done: 'المنجز', clearDone: 'حذف المنجز', resetTasks: '↺ تصفير/تجهيز مهام نموذجية',
+        allDoneMsg: 'كل المهام مكتملة بهدوء — المهام المنجزة محفوظة في القائمة!', progressPrefix: 'المنجز:', progressMid: 'من',
+        focusPrefix: 'التركيز الحالي', focusSuffix: 'تقدير الزمن',
+        emptyFocusMsg: 'لا توجد مهام نشطة في هذا الفلتر حالياً — أضف مهمة أو اضغط «تصفير/تجهيز مهام نموذجية».',
+        emptyListMsg: 'لا توجد مهام في هذا القسم حالياً.',
+        timerHeading: '⏱️ مؤقت السكينة والأصوات', soundOn: '🔔 الصوت: مفعّل', soundOff: '🔕 الصوت: متوقف',
+        startPause: 'بدء / إيقاف', reset: 'إعادة ضبط',
+        chime: '🔔 جرس', rain: '🌧️ مطر', breeze: '🍃 نسيم', wind: '🌬️ هواء لطيف', birds: '🐦 عصافير الصباح', night: '🌙 ليل هادئ', stop: '⏹️ إيقاف',
+        dictHeading: '📖 القاموس الصباحي الفوري (عربي • إنجليزي)', dictBadge: 'قاموس عربي / إنجليزي',
+        dictSearch: 'ابحث عن كلمة بالعربية أو الإنجليزية...',
+        tAll: 'كل الكلمات', tSukun: 'السكينة والسلام', tSleep: 'النوم والراحة', tMorning: 'الصباح والرياضة', tJoy: 'السعادة والعمل',
+        sleepHeading: '🌙 وقت النوم ونصائح لنوم هادئ وعميق', calcSleep: '🛌 حساب دورات النوم', sleepAudio: '🌌 صوت نوم عميق',
+        sleepDefault: 'اختر وقت النوم لحساب أفضل أوقات الاستيقاظ المريحة (دورات 90 دقيقة).',
+        sleepResult: (a, b) => `أوقات استيقاظ مريحة بعد غفوة 15 دقيقة: ${a} (5 دورات) أو ${b} (6 دورات نوم عميق).`,
+        tip1T: '📵 تهدئة الذهن قبل النوم', tip1B: 'خفّض إضاءة الشاشة قبل النوم بـ 45 دقيقة واكتب ثلاث نقاط شكر أو مهام الغد.',
+        tip2T: '🌡️ بيئة نوم هادئة وباردة', tip2B: 'اجعل الغرفة هادئة وجيدة التهوية مع تنفس بطيء (شهيق 4 ثوانٍ وزفير 6 ثوانٍ).',
+        tip3T: '☕ إيقاع يومي متوازن', tip3B: 'تجنب الكافيين المتأخر والتزم بموعد نوم واستيقاظ ثابت لتعميق النوم.',
+        snapHeading: '💾 اللقطات والتصدير والمشاركة', saveSnap: 'حفظ لقطة',
+        expJson: 'مشاركة/تصدير JSON', expMd: 'مشاركة/تصدير MD', expTxt: 'مشاركة/تصدير TXT', importBtn: 'استيراد',
+        stepPart1: (v) => `تحديد خطوة البداية لـ: ${v}`,
+        stepPart2: (v) => `تنفيذ الجزء الأساسي بهدوء: ${v}`,
+        stepPart3: (v) => `مراجعة وإتمام: ${v}`,
+        breakfasts: [
+          'شوفان دافئ مع تفاح وقرفة وكوب ماء بالليمون',
+          'بيض مسلوق مع خبز أسمر وطماطم وزيت زيتون',
+          'زبادي طبيعي مع مكسرات وتمر وقليل من العسل'
+        ],
+        sports: [
+          'مشي نشط لمدة 15 دقيقة مع إطالة لطيفة للرقبة والكتفين',
+          'تمارين تنفس عميق + 15 تكرار قرفصاء خفيفة + مرونة الظهر',
+          'إطالة كامل الجسم صباحاً لمدة 10 دقائق لتنشيط الدورة الدموية'
+        ],
+        joys: [
+          'اكتب ثلاث لحظات جميلة أو نعم تقدّرها اليوم بابتسامة هادئة',
+          'استمع لمقطوعة موسيقية أو نغمة طبيعية تبعث البهجة لمدة 5 دقائق',
+          'أرسل رسالة تقدير أو كلمة طيبة لشخص عزيز عليك اليوم'
+        ]
+      },
+      en: BASE_EN,
+      de: { ...BASE_EN, all: 'Alle', active: 'Aktiv', done: 'Erledigt', slotNow: '⚡ Jetzt', slotToday: '☀️ Heute', slotTomorrow: '🌅 Morgen', slotLater: '🗓️ Später' },
+      es: { ...BASE_EN, all: 'Todo', active: 'Activas', done: 'Hechas', slotNow: '⚡ Ahora', slotToday: '☀️ Hoy', slotTomorrow: '🌅 Mañana', slotLater: '🗓️ Más tarde' },
+      fr: { ...BASE_EN, all: 'Tout', active: 'Actives', done: 'Terminées', slotNow: '⚡ Maintenant', slotToday: '☀️ Aujourd’hui', slotTomorrow: '🌅 Demain', slotLater: '🗓️ Plus tard' },
+      it: { ...BASE_EN, all: 'Tutte', active: 'Attive', done: 'Completate', slotNow: '⚡ Ora', slotToday: '☀️ Oggi', slotTomorrow: '🌅 Domani', slotLater: '🗓️ Più tardi' },
+      pt: { ...BASE_EN, all: 'Todas', active: 'Ativas', done: 'Concluídas', slotNow: '⚡ Agora', slotToday: '☀️ Hoje', slotTomorrow: '🌅 Amanhã', slotLater: '🗓️ Depois' },
+      zh: { ...BASE_EN, all: '全部', active: '进行中', done: '已完成', slotNow: '⚡ 现在', slotToday: '☀️ 今天', slotTomorrow: '🌅 明天', slotLater: '🗓️ 稍后' },
+      ja: { ...BASE_EN, all: 'すべて', active: '進行中', done: '完了', slotNow: '⚡ 今すぐ', slotToday: '☀️ 今日', slotTomorrow: '🌅 明日', slotLater: '🗓️ 後日' },
+      ko: { ...BASE_EN, all: '전체', active: '진행 중', done: '완료됨', slotNow: '⚡ 지금', slotToday: '☀️ 오늘', slotTomorrow: '🌅 내일', slotLater: '🗓️ 나중' },
+      tr: { ...BASE_EN, all: 'Tümü', active: 'Aktif', done: 'Biten', slotNow: '⚡ Şimdi', slotToday: '☀️ Bugün', slotTomorrow: '🌅 Yarın', slotLater: '🗓️ Sonra' },
+      ru: { ...BASE_EN, all: 'Все', active: 'Активные', done: 'Готовые', slotNow: '⚡ Сейчас', slotToday: '☀️ Сегодня', slotTomorrow: '🌅 Завтра', slotLater: '🗓️ Позже' },
+      hi: { ...BASE_EN, all: 'सभी', active: 'सक्रिय', done: 'पूर्ण', slotNow: '⚡ अभी', slotToday: '☀️ आज', slotTomorrow: '🌅 कल', slotLater: '🗓️ बाद में' },
+      id: { ...BASE_EN, all: 'Semua', active: 'Aktif', done: 'Selesai', slotNow: '⚡ Sekarang', slotToday: '☀️ Hari Ini', slotTomorrow: '🌅 Besok', slotLater: '🗓️ Nanti' },
+      th: { ...BASE_EN, all: 'ทั้งหมด', active: 'กำลังทำ', done: 'เสร็จแล้ว', slotNow: '⚡ ตอนนี้', slotToday: '☀️ วันนี้', slotTomorrow: '🌅 พรุ่งนี้', slotLater: '🗓️ ภายหลัง' },
+      sw: { ...BASE_EN, all: 'Zote', active: 'Zinazoendelea', done: 'Zilizokamilika', slotNow: '⚡ Sasa', slotToday: '☀️ Leo', slotTomorrow: '🌅 Kesho', slotLater: '🗓️ Baadaye' }
+    };
+
+    const COUNTRIES_32 = {
+      IQ: { name: 'العراق • بغداد / الموصل', flag: '🇮🇶', lang: 'ar', tz: 'Asia/Baghdad', theme: 'aurora', tasks: [
+        { title: 'متابعة مهمة عاجلة الآن في بغداد / الموصل', slot: 'now', estMin: 15 },
+        { title: 'ترتيب جدول العمل اليومي ومراجعة الخطة', slot: 'today', estMin: 25 },
+        { title: 'تحضير ملفات الغد وترتيب الأولويات', slot: 'tomorrow', estMin: 20 },
+        { title: 'تطوير أفكار ومشاريع قادمة للمرحلة اللاحقة', slot: 'later', estMin: 30 }
+      ]},
+      SA: { name: 'السعودية • الرياض', flag: '🇸🇦', lang: 'ar', tz: 'Asia/Riyadh', theme: 'celestial-gold', tasks: [
+        { title: 'البدء بأولوية فورية الآن في الرياض', slot: 'now', estMin: 15 },
+        { title: 'مراجعة المواعيد والمهام اليومية', slot: 'today', estMin: 25 },
+        { title: 'تجهيز خطة الغد بهدوء', slot: 'tomorrow', estMin: 20 },
+        { title: 'مراجعة الخطط بعيدة المدى', slot: 'later', estMin: 30 }
+      ]},
+      AE: { name: 'الإمارات • أبوظبي / دبي', flag: '🇦🇪', lang: 'ar', tz: 'Asia/Dubai', theme: 'aurora', tasks: [
+        { title: 'تنفيذ خطوة سريعة الآن في دبي / أبوظبي', slot: 'now', estMin: 15 },
+        { title: 'تنظيم المهام اليومية وإرسال التحديث', slot: 'today', estMin: 25 },
+        { title: 'مراجعة أجندة الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'ترتيب المشاريع اللاحقة', slot: 'later', estMin: 30 }
+      ]},
+      QA: { name: 'قطر • الدوحة', flag: '🇶🇦', lang: 'ar', tz: 'Asia/Qatar', theme: 'celestial-gold', tasks: [
+        { title: 'خطوة تركيز فورية الآن في الدوحة', slot: 'now', estMin: 15 },
+        { title: 'إنجاز مهام اليوم وتنظيم الملفات', slot: 'today', estMin: 25 },
+        { title: 'تحضير مهام الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'أفكار للمرحلة اللاحقة', slot: 'later', estMin: 30 }
+      ]},
+      KW: { name: 'الكويت • مدينة الكويت', flag: '🇰🇼', lang: 'ar', tz: 'Asia/Kuwait', theme: 'aurora', tasks: [
+        { title: 'مهمة فورية الآن في مدينة الكويت', slot: 'now', estMin: 15 },
+        { title: 'متابعة مهام اليوم بهدوء', slot: 'today', estMin: 25 },
+        { title: 'ترتيب جدول الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مراجعة المهام اللاحقة', slot: 'later', estMin: 30 }
+      ]},
+      BH: { name: 'البحرين • المنامة', flag: '🇧🇭', lang: 'ar', tz: 'Asia/Bahrain', theme: 'warm-dusk', tasks: [
+        { title: 'خطوة سريعة الآن في المنامة', slot: 'now', estMin: 15 },
+        { title: 'إتمام مهام اليوم', slot: 'today', estMin: 25 },
+        { title: 'تجهيز مهام الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      OM: { name: 'عُمان • مسقط', flag: '🇴🇲', lang: 'ar', tz: 'Asia/Muscat', theme: 'botanical', tasks: [
+        { title: 'بدء خطوة هادئة الآن في مسقط', slot: 'now', estMin: 15 },
+        { title: 'ترتيب مهام اليوم بوضوح', slot: 'today', estMin: 25 },
+        { title: 'تجهيز خطة الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'خطط لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      EG: { name: 'مصر • القاهرة', flag: '🇪🇬', lang: 'ar', tz: 'Africa/Cairo', theme: 'warm-dusk', tasks: [
+        { title: 'خطوة فورية الآن في القاهرة', slot: 'now', estMin: 15 },
+        { title: 'إنجاز مهام اليوم وتلخيص الملاحظات', slot: 'today', estMin: 25 },
+        { title: 'تجهيز مهام الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      JO: { name: 'الأردن • عمّان', flag: '🇯🇴', lang: 'ar', tz: 'Asia/Amman', theme: 'warm-dusk', tasks: [
+        { title: 'مهمة فورية الآن في عمّان', slot: 'now', estMin: 15 },
+        { title: 'إتمام قائمة مهام اليوم', slot: 'today', estMin: 25 },
+        { title: 'تجهيز الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      LB: { name: 'لبنان • بيروت', flag: '🇱🇧', lang: 'ar', tz: 'Asia/Beirut', theme: 'dusk', tasks: [
+        { title: 'خطوة فورية الآن في بيروت', slot: 'now', estMin: 15 },
+        { title: 'إنجاز مهام اليوم', slot: 'today', estMin: 25 },
+        { title: 'تجهيز الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      MA: { name: 'المغرب • الرباط', flag: '🇲🇦', lang: 'ar', tz: 'Africa/Casablanca', theme: 'warm-dusk', tasks: [
+        { title: 'خطوة فورية الآن في الرباط', slot: 'now', estMin: 15 },
+        { title: 'إتمام مهام اليوم بهدوء', slot: 'today', estMin: 25 },
+        { title: 'تجهيز الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      TN: { name: 'تونس • تونس', flag: '🇹🇳', lang: 'ar', tz: 'Africa/Tunis', theme: 'botanical', tasks: [
+        { title: 'خطوة فورية الآن في تونس', slot: 'now', estMin: 15 },
+        { title: 'إتمام مهام اليوم', slot: 'today', estMin: 25 },
+        { title: 'تجهيز الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      DZ: { name: 'الجزائر • الجزائر', flag: '🇩🇿', lang: 'ar', tz: 'Africa/Algiers', theme: 'forest', tasks: [
+        { title: 'خطوة فورية الآن في الجزائر', slot: 'now', estMin: 15 },
+        { title: 'إتمام مهام اليوم', slot: 'today', estMin: 25 },
+        { title: 'تجهيز الغد', slot: 'tomorrow', estMin: 20 },
+        { title: 'مهام لاحقة', slot: 'later', estMin: 30 }
+      ]},
+      DE: { name: 'Deutschland • Berlin', flag: '🇩🇪', lang: 'de', tz: 'Europe/Berlin', theme: 'zen', tasks: [
+        { title: 'Sofortiger Schritt jetzt in Berlin', slot: 'now', estMin: 15 },
+        { title: 'Tagesaufgaben heute erledigen', slot: 'today', estMin: 25 },
+        { title: 'Aufgaben für morgen vorbereiten', slot: 'tomorrow', estMin: 20 },
+        { title: 'Spätere Aufgaben planen', slot: 'later', estMin: 30 }
+      ]},
+      IN: { name: 'India • New Delhi', flag: '🇮🇳', lang: 'hi', tz: 'Asia/Kolkata', theme: 'warm-dusk', tasks: [
+        { title: 'अभी नई दिल्ली में पहला कदम पूरा करें', slot: 'now', estMin: 15 },
+        { title: 'आज के कार्य पूरे करें', slot: 'today', estMin: 25 },
+        { title: 'कल की तैयारी करें', slot: 'tomorrow', estMin: 20 },
+        { title: 'बाद के कार्य व्यवस्थित करें', slot: 'later', estMin: 30 }
+      ]},
+      MX: { name: 'México • Ciudad de México', flag: '🇲🇽', lang: 'es', tz: 'America/Mexico_City', theme: 'warm-dusk', tasks: [
+        { title: 'Paso inmediato ahora en Ciudad de México', slot: 'now', estMin: 15 },
+        { title: 'Completar tareas de hoy', slot: 'today', estMin: 25 },
+        { title: 'Preparar tareas de mañana', slot: 'tomorrow', estMin: 20 },
+        { title: 'Tareas para más tarde', slot: 'later', estMin: 30 }
+      ]},
+      FR: { name: 'France • Paris', flag: '🇫🇷', lang: 'fr', tz: 'Europe/Paris', theme: 'dusk', tasks: [
+        { title: 'Étape immédiate maintenant à Paris', slot: 'now', estMin: 15 },
+        { title: 'Terminer les tâches d’aujourd’hui', slot: 'today', estMin: 25 },
+        { title: 'Préparer les tâches de demain', slot: 'tomorrow', estMin: 20 },
+        { title: 'Tâches pour plus tard', slot: 'later', estMin: 30 }
+      ]},
+      ES: { name: 'España • Madrid', flag: '🇪🇸', lang: 'es', tz: 'Europe/Madrid', theme: 'warm-dusk', tasks: [
+        { title: 'Paso inmediato ahora en Madrid', slot: 'now', estMin: 15 },
+        { title: 'Completar tareas de hoy', slot: 'today', estMin: 25 },
+        { title: 'Preparar tareas de mañana', slot: 'tomorrow', estMin: 20 },
+        { title: 'Tareas para más tarde', slot: 'later', estMin: 30 }
+      ]},
+      IT: { name: 'Italia • Roma', flag: '🇮🇹', lang: 'it', tz: 'Europe/Rome', theme: 'botanical', tasks: [
+        { title: 'Passo immediato ora a Roma', slot: 'now', estMin: 15 },
+        { title: 'Completare le attività di oggi', slot: 'today', estMin: 25 },
+        { title: 'Preparare le attività di domani', slot: 'tomorrow', estMin: 20 },
+        { title: 'Attività per più tardi', slot: 'later', estMin: 30 }
+      ]},
+      GB: { name: 'United Kingdom • London', flag: '🇬🇧', lang: 'en', tz: 'Europe/London', theme: 'dusk', tasks: [
+        { title: 'Quick focus step now in London', slot: 'now', estMin: 15 },
+        { title: 'Complete today’s tasks', slot: 'today', estMin: 25 },
+        { title: 'Prepare tomorrow’s priorities', slot: 'tomorrow', estMin: 20 },
+        { title: 'Items for later', slot: 'later', estMin: 30 }
+      ]},
+      US: { name: 'United States • Washington / NYC', flag: '🇺🇸', lang: 'en', tz: 'America/New_York', theme: 'aurora', tasks: [
+        { title: 'Quick focus step now', slot: 'now', estMin: 15 },
+        { title: 'Complete today’s tasks', slot: 'today', estMin: 25 },
+        { title: 'Prepare tomorrow’s priorities', slot: 'tomorrow', estMin: 20 },
+        { title: 'Items for later', slot: 'later', estMin: 30 }
+      ]},
+      CA: { name: 'Canada • Ottawa', flag: '🇨🇦', lang: 'en', tz: 'America/Toronto', theme: 'aurora', tasks: [
+        { title: 'Quick step now in Ottawa', slot: 'now', estMin: 15 },
+        { title: 'Complete today’s tasks', slot: 'today', estMin: 25 },
+        { title: 'Prepare tomorrow’s tasks', slot: 'tomorrow', estMin: 20 },
+        { title: 'Items for later', slot: 'later', estMin: 30 }
+      ]},
+      BR: { name: 'Brasil • Brasília', flag: '🇧🇷', lang: 'pt', tz: 'America/Sao_Paulo', theme: 'forest', tasks: [
+        { title: 'Passo imediato agora em Brasília', slot: 'now', estMin: 15 },
+        { title: 'Concluir tarefas de hoje', slot: 'today', estMin: 25 },
+        { title: 'Preparar tarefas de amanhã', slot: 'tomorrow', estMin: 20 },
+        { title: 'Tarefas para depois', slot: 'later', estMin: 30 }
+      ]},
+      AR: { name: 'Argentina • Buenos Aires', flag: '🇦🇷', lang: 'es', tz: 'America/Argentina/Buenos_Aires', theme: 'aurora', tasks: [
+        { title: 'Paso inmediato ahora en Buenos Aires', slot: 'now', estMin: 15 },
+        { title: 'Completar tareas de hoy', slot: 'today', estMin: 25 },
+        { title: 'Preparar tareas de mañana', slot: 'tomorrow', estMin: 20 },
+        { title: 'Tareas para más tarde', slot: 'later', estMin: 30 }
+      ]},
+      CN: { name: '中国 • 北京 / 上海', flag: '🇨🇳', lang: 'zh', tz: 'Asia/Shanghai', theme: 'zen', tasks: [
+        { title: '现在立即完成第一步', slot: 'now', estMin: 15 },
+        { title: '完成今天的任务', slot: 'today', estMin: 25 },
+        { title: '准备明天的任务', slot: 'tomorrow', estMin: 20 },
+        { title: '稍后处理的事项', slot: 'later', estMin: 30 }
+      ]},
+      JP: { name: '日本 • 東京', flag: '🇯🇵', lang: 'ja', tz: 'Asia/Tokyo', theme: 'sakura-mist', tasks: [
+        { title: '今すぐ最初のステップを進める', slot: 'now', estMin: 15 },
+        { title: '今日のタスクを完了する', slot: 'today', estMin: 25 },
+        { title: '明日の予定を準備する', slot: 'tomorrow', estMin: 20 },
+        { title: '後日のタスク', slot: 'later', estMin: 30 }
+      ]},
+      KR: { name: '대한민국 • 서울', flag: '🇰🇷', lang: 'ko', tz: 'Asia/Seoul', theme: 'aurora', tasks: [
+        { title: '지금 바로 첫 단계 진행하기', slot: 'now', estMin: 15 },
+        { title: '오늘 할 일 완료하기', slot: 'today', estMin: 25 },
+        { title: '내일 할 일 준비하기', slot: 'tomorrow', estMin: 20 },
+        { title: '나중에 할 일', slot: 'later', estMin: 30 }
+      ]},
+      TR: { name: 'Türkiye • Ankara / İstanbul', flag: '🇹🇷', lang: 'tr', tz: 'Europe/Istanbul', theme: 'dusk', tasks: [
+        { title: 'Şimdi ilk adımı tamamla', slot: 'now', estMin: 15 },
+        { title: 'Bugünkü görevleri bitir', slot: 'today', estMin: 25 },
+        { title: 'Yarının görevlerini hazırla', slot: 'tomorrow', estMin: 20 },
+        { title: 'Sonraki görevler', slot: 'later', estMin: 30 }
+      ]},
+      RU: { name: 'Россия • Москва', flag: '🇷🇺', lang: 'ru', tz: 'Europe/Moscow', theme: 'aurora', tasks: [
+        { title: 'Сделать первый шаг сейчас', slot: 'now', estMin: 15 },
+        { title: 'Выполнить задачи на сегодня', slot: 'today', estMin: 25 },
+        { title: 'Подготовить задачи на завтра', slot: 'tomorrow', estMin: 20 },
+        { title: 'Задачи на потом', slot: 'later', estMin: 30 }
+      ]},
+      ID: { name: 'Indonesia • Jakarta', flag: '🇮🇩', lang: 'id', tz: 'Asia/Jakarta', theme: 'forest', tasks: [
+        { title: 'Langkah cepat sekarang di Jakarta', slot: 'now', estMin: 15 },
+        { title: 'Selesaikan tugas hari ini', slot: 'today', estMin: 25 },
+        { title: 'Siapkan tugas besok', slot: 'tomorrow', estMin: 20 },
+        { title: 'Tugas nanti', slot: 'later', estMin: 30 }
+      ]},
+      TH: { name: 'ประเทศไทย • กรุงเทพฯ', flag: '🇹🇭', lang: 'th', tz: 'Asia/Bangkok', theme: 'botanical', tasks: [
+        { title: 'เริ่มขั้นแรกตอนนี้ที่กรุงเทพฯ', slot: 'now', estMin: 15 },
+        { title: 'ทำงานวันนี้ให้เสร็จ', slot: 'today', estMin: 25 },
+        { title: 'เตรียมงานวันพรุ่งนี้', slot: 'tomorrow', estMin: 20 },
+        { title: 'งานภายหลัง', slot: 'later', estMin: 30 }
+      ]},
+      KE: { name: 'Kenya • Nairobi', flag: '🇰🇪', lang: 'sw', tz: 'Africa/Nairobi', theme: 'forest', tasks: [
+        { title: 'Hatua ya kwanza sasa Nairobi', slot: 'now', estMin: 15 },
+        { title: 'Kamilisha kazi za leo', slot: 'today', estMin: 25 },
+        { title: 'Andaa kazi za kesho', slot: 'tomorrow', estMin: 20 },
+        { title: 'Kazi za baadaye', slot: 'later', estMin: 30 }
+      ]}
+    };
+
+    const DICTIONARY_ITEMS = [
+      { topic: 'morning', ar: 'صباح الخير', en: 'Good Morning' },
+      { topic: 'morning', ar: 'صباح النور', en: 'Bright Morning' },
+      { topic: 'morning', ar: 'رياضة / نشاط بدني', en: 'Sport / Physical Activity' },
+      { topic: 'morning', ar: 'إفطار صحي', en: 'Healthy Breakfast' },
+      { topic: 'sukun', ar: 'سكينة / سلام', en: 'Peace / Stillness' },
+      { topic: 'sukun', ar: 'تنفّس هادئ', en: 'Calm Breathing' },
+      { topic: 'joy', ar: 'سعادة / فرح', en: 'Joy / Happiness' },
+      { topic: 'joy', ar: 'مهمة / خطوة', en: 'Task / Step' },
+      { topic: 'sleep', ar: 'نوم عميق', en: 'Deep Sleep' },
+      { topic: 'sleep', ar: 'ليلة سعيدة', en: 'Good Night' }
+    ];
+
+    const KEY = 'tiko_sukun_v30_global_32_v3';
+
+    function buildSampleStepsForCountry(code) {
+      const c = COUNTRIES_32[code] || COUNTRIES_32.IQ;
+      return c.tasks.map((item, idx) => ({
+        id: Date.now() + idx + Math.floor(Math.random() * 100),
+        title: item.title,
+        slot: item.slot || 'today',
+        done: false,
+        estMin: item.estMin || 20,
+        cat: c.name,
+        score: item.slot === 'now' ? 4 : (item.slot === 'today' ? 3 : 2)
+      }));
+    }
+
+    const defaultState = {
+      country: 'IQ',
+      lang: 'ar',
+      theme: 'aurora',
+      tz: 'Asia/Baghdad',
+      clouds: true,
+      autoDay: false,
+      soundEnabled: true,
+      filter: 'all',
+      streak: 0,
+      timerSec: 25 * 60,
+      breakfastIdx: 0,
+      breakfastDone: false,
+      sportIdx: 0,
+      sportDone: false,
+      joyIdx: 0,
+      steps: buildSampleStepsForCountry('IQ'),
+      snapshots: []
+    };
+
+    let state = loadState();
+    let timerId = null;
+    let audioCtx = null;
+    let activeSources = [];
+    let activeTimers = [];
+    const $ = (id) => document.getElementById(id);
+
+    function presetLangForCat(cat) {
+      if (!cat) return null;
+      const found = Object.values(COUNTRIES_32).find((c) => c.name === cat);
+      return found ? found.lang : null;
+    }
+
+    function getDict() {
+      return I18N[state.lang] || I18N.ar;
+    }
+
+    function getSlotLabel(slot) {
+      const d = getDict();
+      if (slot === 'now') return d.slotNow;
+      if (slot === 'tomorrow') return d.slotTomorrow;
+      if (slot === 'later') return d.slotLater;
+      return d.slotToday;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          steps: Array.isArray(parsed.steps) ? parsed.steps.map((s) => ({ ...s, slot: s.slot || 'today' })) : buildSampleStepsForCountry('IQ'),
+          snapshots: Array.isArray(parsed.snapshots) ? parsed.snapshots : []
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function toast(msg) {
+      $('toast').textContent = msg;
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { $('toast').textContent = ''; }, 2600);
+    }
+
+    function persist(msg) {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+      if (msg) toast(msg);
+    }
+
+    function stopSound() {
+      activeTimers.forEach((t) => clearInterval(t));
+      activeTimers = [];
+      activeSources.forEach((node) => {
+        try { node.stop(); } catch (_) {}
+        try { node.disconnect(); } catch (_) {}
+      });
+      activeSources = [];
+    }
+
+    function ensureAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function triggerBellChime(ctx) {
+      const now = ctx.currentTime;
+      const notes = [587.33, 880, 1174.66]; // D5, A5, D6 gentle bell partials
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        const peak = idx === 0 ? 0.16 : 0.05;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.65);
+        activeSources.push(osc);
+      });
+    }
+
+    function createFilteredNoiseLoop(ctx, seconds, filterType, freq, qVal, gainVal, lfoHz = 0, lfoDepth = 0) {
+      const len = Math.floor(ctx.sampleRate * seconds);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.03 * white) / 1.03;
+        ch[i] = lastOut * 2.4;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.value = freq;
+      if (qVal) filter.Q.value = qVal;
+
+      const gain = ctx.createGain();
+      gain.gain.value = gainVal;
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (lfoHz > 0 && lfoDepth > 0) {
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = lfoHz;
+        lfoGain.gain.value = lfoDepth;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start();
+        activeSources.push(lfo);
+      }
+
+      src.start();
+      activeSources.push(src);
+    }
+
+    function startMorningBirds(ctx) {
+      // Soft morning breeze undertone + gentle melodic bird chirps
+      createFilteredNoiseLoop(ctx, 4, 'bandpass', 650, 0.6, 0.025, 0.12, 180);
+
+      const chirpOnce = () => {
+        if (!audioCtx || audioCtx.state === 'closed') return;
+        const now = audioCtx.currentTime;
+        const base = 1950 + Math.random() * 950;
+        const syllables = 2 + Math.floor(Math.random() * 2);
+        for (let s = 0; s < syllables; s++) {
+          const t0 = now + s * 0.13;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, t0);
+          osc.frequency.exponentialRampToValueAtTime(base * (1.18 + Math.random() * 0.14), t0 + 0.055);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.92, t0 + 0.105);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.045, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.115);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.12);
+          activeSources.push(osc);
+        }
+      };
+
+      chirpOnce();
+      const iv = setInterval(() => {
+        if (Math.random() > 0.25) chirpOnce();
+      }, 1700);
+      activeTimers.push(iv);
+    }
+
+    function playSound(mode) {
+      if (!state.soundEnabled) {
+        state.soundEnabled = true;
+        persist();
+      }
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      stopSound();
+
+      if (mode === 'chime') {
+        triggerBellChime(ctx);
+        // Play a second gentle chime 1.1s later so it's unmistakable
+        const t2 = setTimeout(() => {
+          if (audioCtx) triggerBellChime(audioCtx);
+        }, 1100);
+        activeTimers.push(t2);
+        return;
+      }
+
+      if (mode === 'night') {
+        // Soft, soothing night pad + warm low harmonic (calm and gentle)
+        createFilteredNoiseLoop(ctx, 5, 'lowpass', 220, 0.5, 0.035, 0.08, 45);
+        [196.0, 293.66].forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          g.gain.setValueAtTime(0.03, ctx.currentTime);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start();
+          activeSources.push(osc);
+        });
+        return;
+      }
+
+      if (mode === 'birds') {
+        startMorningBirds(ctx);
+        return;
+      }
+
+      if (mode === 'wind') {
+        // Soft flowing air / wind swell
+        createFilteredNoiseLoop(ctx, 6, 'bandpass', 520, 1.2, 0.07, 0.16, 260);
+        return;
+      }
+
+      if (mode === 'breeze') {
+        createFilteredNoiseLoop(ctx, 5, 'bandpass', 780, 0.8, 0.055, 0.22, 220);
+        return;
+      }
+
+      // rain
+      createFilteredNoiseLoop(ctx, 4, 'bandpass', 1250, 0.7, 0.075, 0.05, 120);
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function renderDictionary() {
+      const q = ($('dictSearchInput').value || '').trim().toLowerCase();
+      const topic = $('dictTopicSelect').value;
+      const box = $('dictResults');
+      box.innerHTML = '';
+
+      DICTIONARY_ITEMS.filter((item) => {
+        const topicOk = topic === 'all' || item.topic === topic;
+        const textOk = !q || [item.ar, item.en].some((v) => v && v.toLowerCase().includes(q));
+        return topicOk && textOk;
+      }).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'dict-card';
+        card.innerHTML = `<strong>${item.ar}</strong><span class="sub">🇬🇧 ${item.en}</span>`;
+        box.appendChild(card);
+      });
+    }
+
+    function applyTranslations() {
+      const d = getDict();
+      const cInfo = COUNTRIES_32[state.country] || COUNTRIES_32.IQ;
+      const isRtl = ['ar', 'fa', 'ur'].includes(state.lang);
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      document.body.dataset.theme = state.theme;
+      document.documentElement.style.setProperty('--cloud-opacity', state.clouds ? '0.55' : '0');
+
+      if (state.autoDay) {
+        try {
+          const hr = Number(new Intl.DateTimeFormat('en-US', { timeZone: state.tz, hour: 'numeric', hour12: false }).format(new Date()));
+          document.body.dataset.day = String(hr >= 6 && hr < 18);
+        } catch (_) { document.body.dataset.day = 'false'; }
+      } else {
+        document.body.dataset.day = 'false';
+      }
+
+      $('clockInfo').textContent = d.sub;
+      $('cloudBtn').textContent = state.clouds ? d.cloudOn : d.cloudOff;
+      $('autoDayBtn').textContent = state.autoDay ? d.dayOn : d.dayOff;
+      $('shareBtn').textContent = d.shareSummary;
+
+      $('aiHeading').textContent = d.aiHeading;
+      $('aiPrioritizeBtn').textContent = d.aiPrioritize;
+      $('aiCalmRefineBtn').textContent = d.aiCalm;
+      $('countryTasksBtn').textContent = d.countryTasks;
+      $('aiGoalInput').placeholder = d.aiPlaceholder;
+      $('optSlotNowAi').textContent = d.slotNow;
+      $('optSlotTodayAi').textContent = d.slotToday;
+      $('optSlotTomorrowAi').textContent = d.slotTomorrow;
+      $('optSlotLaterAi').textContent = d.slotLater;
+      $('aiSplitBtn').textContent = d.aiSplit;
+
+      $('wellHeading').textContent = d.wellHeading;
+      $('streakBadge').textContent = `${d.streakPrefix} ${state.streak}`;
+      $('bfTitle').textContent = d.bfTitle;
+      $('breakfastPickBtn').textContent = d.bfPick;
+      $('breakfastDoneBtn').textContent = d.bfDone;
+      $('spTitle').textContent = d.spTitle;
+      $('sportPickBtn').textContent = d.spPick;
+      $('sportDoneBtn').textContent = d.spDone;
+      $('jyTitle').textContent = d.jyTitle;
+      $('joyPickBtn').textContent = d.jyPick;
+      $('joyAddStepBtn').textContent = d.jyAdd;
+
+      $('breakfastText').textContent = d.breakfasts[state.breakfastIdx % d.breakfasts.length];
+      $('breakfastDoneBtn').classList.toggle('checked-pill', Boolean(state.breakfastDone));
+      $('sportText').textContent = d.sports[state.sportIdx % d.sports.length];
+      $('sportDoneBtn').classList.toggle('checked-pill', Boolean(state.sportDone));
+      $('joyText').textContent = d.joys[state.joyIdx % d.joys.length];
+
+      $('tasksHeading').textContent = d.tasksHeading;
+      $('countryBadge').textContent = `${cInfo.flag} ${cInfo.name}`;
+      $('completeCurrentBtn').textContent = d.doneBtn;
+      $('stepInput').placeholder = d.stepPlaceholder;
+      $('optSlotNow').textContent = d.slotNow;
+      $('optSlotToday').textContent = d.slotToday;
+      $('optSlotTomorrow').textContent = d.slotTomorrow;
+      $('optSlotLater').textContent = d.slotLater;
+      $('addStepBtn').textContent = d.addBtn;
+
+      $('filterAllBtn').textContent = d.all;
+      $('filterActiveBtn').textContent = d.active;
+      $('filterDoneBtn').textContent = d.done;
+      $('filterNowBtn').textContent = d.slotNow;
+      $('filterTodayBtn').textContent = d.slotToday;
+      $('filterTomorrowBtn').textContent = d.slotTomorrow;
+      $('filterLaterBtn').textContent = d.slotLater;
+      $('clearDoneBtn').textContent = d.clearDone;
+      $('resetTasksBtn').textContent = d.resetTasks;
+
+      $('timerHeading').textContent = d.timerHeading;
+      $('soundToggleBtn').textContent = state.soundEnabled ? d.soundOn : d.soundOff;
+      $('startTimerBtn').textContent = d.startPause;
+      $('resetTimerBtn').textContent = d.reset;
+      $('sndChimeBtn').textContent = d.chime;
+      $('sndBirdsBtn').textContent = d.birds;
+      $('sndBreezeBtn').textContent = d.breeze;
+      $('sndWindBtn').textContent = d.wind;
+      $('sndRainBtn').textContent = d.rain;
+      $('sndNightBtn').textContent = d.night;
+      $('stopSoundBtn').textContent = d.stop;
+
+      $('dictHeading').textContent = d.dictHeading;
+      $('dictBadge').textContent = d.dictBadge;
+      $('dictSearchInput').placeholder = d.dictSearch;
+      $('optTopicAll').textContent = d.tAll;
+      $('optTopicSukun').textContent = d.tSukun;
+      $('optTopicSleep').textContent = d.tSleep;
+      $('optTopicMorning').textContent = d.tMorning;
+      $('optTopicJoy').textContent = d.tJoy;
+
+      $('sleepHeading').textContent = d.sleepHeading;
+      $('calcSleepBtn').textContent = d.calcSleep;
+      $('sleepAudioBtn').textContent = d.sleepAudio;
+      if (!$('sleepCyclesBox').dataset.calculated) {
+        $('sleepCyclesBox').textContent = d.sleepDefault;
+      }
+      $('tip1Title').textContent = d.tip1T;
+      $('tip1Body').textContent = d.tip1B;
+      $('tip2Title').textContent = d.tip2T;
+      $('tip2Body').textContent = d.tip2B;
+      $('tip3Title').textContent = d.tip3T;
+      $('tip3Body').textContent = d.tip3B;
+
+      $('snapHeading').textContent = d.snapHeading;
+      $('saveSnapBtn').textContent = d.saveSnap;
+      $('exportJsonBtn').textContent = d.expJson;
+      $('exportMdBtn').textContent = d.expMd;
+      $('exportTxtBtn').textContent = d.expTxt;
+      $('importBtn').textContent = d.importBtn;
+    }
+
+    function getFilteredSteps() {
+      return state.steps.filter((s) => {
+        if (state.filter === 'active') return !s.done;
+        if (state.filter === 'done') return Boolean(s.done);
+        if (['now', 'today', 'tomorrow', 'later'].includes(state.filter)) return (s.slot || 'today') === state.filter;
+        return true;
+      });
+    }
+
+    function render() {
+      $('countrySelect').value = state.country;
+      $('langSelect').value = state.lang;
+      $('themeSelect').value = state.theme;
+      applyTranslations();
+
+      const d = getDict();
+      const cInfo = COUNTRIES_32[state.country] || COUNTRIES_32.IQ;
+      $('timerDisplay').textContent = formatTime(state.timerSec);
+
+      const visible = getFilteredSteps();
+      const activeStep = visible.find((s) => !s.done) || state.steps.find((s) => !s.done) || null;
+
+      $('currentStepText').textContent = activeStep ? activeStep.title : d.allDoneMsg;
+      $('currentStepMeta').innerHTML = activeStep
+        ? `<span class="badge">${getSlotLabel(activeStep.slot)}</span><span class="badge">${activeStep.cat || cInfo.name}</span><span class="badge">~${activeStep.estMin || 20}m</span>`
+        : '';
+      $('completeCurrentBtn').disabled = !activeStep;
+      $('completeCurrentBtn').onclick = () => {
+        if (!activeStep) return;
+        activeStep.done = true;
+        state.streak += 1;
+        persist(d.doneBadge);
+        render();
+      };
+
+      $('aiInsightBox').textContent = activeStep
+        ? `${d.focusPrefix} (${getSlotLabel(activeStep.slot)}): "${activeStep.title}" • ${d.focusSuffix} ~${activeStep.estMin || 20}m`
+        : d.emptyFocusMsg;
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.classList.toggle('active-filter', btn.dataset.filter === state.filter);
+      });
+
+      const ul = $('stepsList');
+      ul.innerHTML = '';
+
+      if (!visible.length) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'sub';
+        emptyLi.style.padding = '8px 4px';
+        emptyLi.textContent = d.emptyListMsg;
+        ul.appendChild(emptyLi);
+      } else {
+        visible.forEach((step) => {
+          const li = document.createElement('li');
+          li.className = `step-item ${step.done ? 'done' : ''} ${activeStep && step.id === activeStep.id ? 'active' : ''}`;
+          const main = document.createElement('div');
+          main.className = 'step-main';
+          const statusTag = step.done ? `<span class="badge" style="color:var(--ok);border-color:var(--ok);">${d.doneBadge}</span>` : '';
+          const itemLang = presetLangForCat(step.cat) || state.lang;
+          const itemDir = ['ar', 'fa', 'ur'].includes(itemLang) ? 'rtl' : 'ltr';
+          main.innerHTML = `
+            <span class="step-title" dir="${itemDir}" style="text-align:${itemDir === 'rtl' ? 'right' : 'left'};">${step.title}</span>
+            <div class="step-meta">
+              <span class="badge">${getSlotLabel(step.slot)}</span>
+              <span class="badge">${step.cat || cInfo.name}</span>
+              <span class="badge" dir="ltr">~${step.estMin || 20}m</span>
+              ${statusTag}
+            </div>
+          `;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ok';
+          btn.textContent = step.done ? d.doneBadge : d.doneBtn;
+          btn.disabled = Boolean(step.done);
+          btn.onclick = () => {
+            step.done = true;
+            state.streak += 1;
+            persist(d.doneBadge);
+            render();
+          };
+          li.append(main, btn);
+          ul.appendChild(li);
+        });
+      }
+
+      const doneCount = state.steps.filter((s) => s.done).length;
+      $('progressSummary').textContent = `${d.progressPrefix} ${doneCount} ${d.progressMid} ${state.steps.length}`;
+
+      const snapBox = $('snapshotsList');
+      snapBox.innerHTML = '';
+      state.snapshots.forEach((sn, i) => {
+        const row = document.createElement('div');
+        row.className = 'snap-item';
+        const span = document.createElement('span');
+        span.textContent = `#${i + 1} • ${sn.savedAt} (${sn.steps.length})`;
+        const restore = document.createElement('button');
+        restore.type = 'button';
+        restore.textContent = d.reset;
+        restore.onclick = () => {
+          state = { ...state, ...sn.snapshot };
+          persist('✓');
+          render();
+        };
+        row.append(span, restore);
+        snapBox.appendChild(row);
+      });
+
+      renderDictionary();
+    }
+
+    async function shareToFiles(filename, content, mime, title) {
+      const file = new File([content], filename, { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: title || filename, files: [file] });
+          toast('✓');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      toast('✓');
+    }
+
+    $('countrySelect').onchange = (e) => {
+      const code = e.target.value;
+      const preset = COUNTRIES_32[code];
+      if (!preset) return;
+      state.country = code;
+      state.lang = preset.lang;
+      state.tz = preset.tz;
+      state.theme = preset.theme;
+      delete $('sleepCyclesBox').dataset.calculated;
+      // Add capital sample tasks without wiping existing user tasks
+      const fresh = buildSampleStepsForCountry(code);
+      state.steps = [...fresh, ...state.steps];
+      persist(`${preset.flag} ${preset.name}`);
+      render();
+    };
+
+    $('countryTasksBtn').onclick = () => {
+      const preset = COUNTRIES_32[state.country] || COUNTRIES_32.IQ;
+      const added = buildSampleStepsForCountry(state.country);
+      state.steps.unshift(...added);
+      persist(`${preset.flag} ${preset.name}`);
+      render();
+    };
+
+    $('resetTasksBtn').onclick = () => {
+      const preset = COUNTRIES_32[state.country];
+      if (preset && preset.lang) state.lang = preset.lang;
+      state.steps = buildSampleStepsForCountry(state.country);
+      state.filter = 'all';
+      persist('↺');
+      render();
+    };
+
+    $('langSelect').onchange = (e) => { state.lang = e.target.value; persist('✓'); render(); };
+    $('themeSelect').onchange = (e) => { state.theme = e.target.value; persist('✓'); render(); };
+    $('cloudBtn').onclick = () => { state.clouds = !state.clouds; persist(); render(); };
+    $('autoDayBtn').onclick = () => { state.autoDay = !state.autoDay; persist(); render(); };
+    $('soundToggleBtn').onclick = () => { state.soundEnabled = !state.soundEnabled; if (!state.soundEnabled) stopSound(); persist(); render(); };
+
+    $('breakfastPickBtn').onclick = () => { state.breakfastIdx += 1; persist(); render(); };
+    $('breakfastDoneBtn').onclick = () => { state.breakfastDone = !state.breakfastDone; if (state.breakfastDone) state.streak += 1; persist(); render(); };
+    $('sportPickBtn').onclick = () => { state.sportIdx += 1; persist(); render(); };
+    $('sportDoneBtn').onclick = () => { state.sportDone = !state.sportDone; if (state.sportDone) state.streak += 1; persist(); render(); };
+    $('joyPickBtn').onclick = () => { state.joyIdx += 1; state.streak += 1; persist('✨'); render(); };
+    $('joyAddStepBtn').onclick = () => {
+      const d = getDict();
+      state.steps.unshift({ id: Date.now(), title: d.joys[state.joyIdx % d.joys.length], slot: 'today', done: false, estMin: 15, cat: 'Joy', score: 4 });
+      persist('✨');
+      render();
+    };
+
+    $('aiGoalForm').onsubmit = (e) => {
+      e.preventDefault();
+      const val = $('aiGoalInput').value.trim();
+      if (!val) return;
+      const slot = $('aiSlotSelect').value || 'today';
+      const d = getDict();
+      const parts = [d.stepPart1(val), d.stepPart2(val), d.stepPart3(val)];
+      state.steps.unshift(...parts.map((title, i) => ({ id: Date.now() + i, title, slot, done: false, estMin: 20, cat: 'AI', score: 3 })));
+      $('aiGoalInput').value = '';
+      persist('✨');
+      render();
+    };
+
+    $('aiPrioritizeBtn').onclick = () => {
+      const slotRank = { now: 4, today: 3, tomorrow: 2, later: 1 };
+      state.steps.sort((a, b) => Number(a.done) - Number(b.done) || (slotRank[b.slot] || 2) - (slotRank[a.slot] || 2) || (b.score || 0) - (a.score || 0));
+      persist('🧠');
+      render();
+    };
+
+    $('aiCalmRefineBtn').onclick = () => {
+      state.steps = state.steps.map((s) => ({ ...s, title: s.title.replace(/[!؟]+$/g, '').trim() }));
+      persist('🌿');
+      render();
+    };
+
+    $('stepForm').onsubmit = (e) => {
+      e.preventDefault();
+      const title = $('stepInput').value.trim();
+      if (!title) return;
+      const slot = $('stepSlotSelect').value || 'today';
+      const cInfo = COUNTRIES_32[state.country] || COUNTRIES_32.IQ;
+      state.steps.unshift({ id: Date.now(), title, slot, done: false, estMin: 20, cat: cInfo.name, score: slot === 'now' ? 4 : 3 });
+      $('stepInput').value = '';
+      persist('✓');
+      render();
+    };
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.onclick = () => { state.filter = btn.dataset.filter; persist(); render(); };
+    });
+
+    $('clearDoneBtn').onclick = () => {
+      state.steps = state.steps.filter((s) => !s.done);
+      persist('✓');
+      render();
+    };
+
+    $('startTimerBtn').onclick = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; return; }
+      timerId = setInterval(() => {
+        if (state.timerSec > 0) {
+          state.timerSec -= 1;
+          $('timerDisplay').textContent = formatTime(state.timerSec);
+        } else {
+          clearInterval(timerId); timerId = null; playSound('chime'); toast('✨');
+        }
+      }, 1000);
+    };
+
+    $('resetTimerBtn').onclick = () => { clearInterval(timerId); timerId = null; state.timerSec = 25 * 60; persist(); render(); };
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.onclick = () => { clearInterval(timerId); timerId = null; state.timerSec = (Number(btn.dataset.min) || 25) * 60; persist(); render(); };
+    });
+    document.querySelectorAll('.sound-btn').forEach((btn) => { btn.onclick = () => playSound(btn.dataset.sound); });
+    $('stopSoundBtn').onclick = () => stopSound();
+    $('dictSearchInput').oninput = renderDictionary;
+    $('dictTopicSelect').onchange = renderDictionary;
+
+    $('calcSleepBtn').onclick = () => {
+      const d = getDict();
+      const val = $('bedtimeInput').value || '22:30';
+      const [h, m] = val.split(':').map(Number);
+      const baseMin = (isNaN(h) ? 22 : h) * 60 + (isNaN(m) ? 30 : m);
+      const fmt = (mins) => {
+        const norm = ((mins % 1440) + 1440) % 1440;
+        return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+      };
+      $('sleepCyclesBox').dataset.calculated = 'true';
+      $('sleepCyclesBox').textContent = d.sleepResult(fmt(baseMin + 15 + 450), fmt(baseMin + 15 + 540));
+    };
+
+    $('sleepAudioBtn').onclick = () => { playSound('night'); toast('🌙'); };
+
+    $('saveSnapBtn').onclick = () => {
+      const snap = { savedAt: new Date().toLocaleTimeString(), steps: state.steps, snapshot: JSON.parse(JSON.stringify(state)) };
+      state.snapshots = [snap, ...state.snapshots].slice(0, 5);
+      persist('✓');
+      render();
+    };
+
+    $('exportJsonBtn').onclick = () => shareToFiles('tiko-sukun-v30-global.json', JSON.stringify(state, null, 2), 'application/json', 'Tiko Sukun V30 JSON');
+    $('exportTxtBtn').onclick = () => shareToFiles('tiko-sukun-v30-global.txt', state.steps.map((s) => `${s.done ? '✓' : '○'} [${getSlotLabel(s.slot)}] ${s.title}`).join('\n'), 'text/plain', 'Tiko Sukun V30 TXT');
+    $('exportMdBtn').onclick = () => shareToFiles('tiko-sukun-v30-global.md', '# Tiko • Sukun Global Universe V30\n\n' + state.steps.map((s) => `- [${s.done ? 'x' : ' '}] **${getSlotLabel(s.slot)}**: ${s.title}`).join('\n'), 'text/markdown', 'Tiko Sukun V30 MD');
+
+    $('importBtn').onclick = () => $('importFile').click();
+    $('importFile').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      try {
+        const parsed = JSON.parse(text);
+        state = { ...state, ...parsed };
+        persist('✓'); render();
+      } catch (_) {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length) {
+          state.steps = lines.map((line, i) => ({ id: Date.now() + i, title: line.replace(/^[-*•○✓]+\s*/, ''), slot: 'today', done: false, estMin: 20, cat: 'Import', score: 2 }));
+          persist('✓'); render();
+        }
+      }
+    };
+
+    $('shareBtn').onclick = async () => {
+      const summary = `Tiko Sukun V30 (${state.country})\n` + state.steps.map((s) => `${s.done ? '✓' : '○'} [${getSlotLabel(s.slot)}] ${s.title}`).join('\n');
+      try {
+        if (navigator.share) await navigator.share({ title: 'Tiko Sukun V30', text: summary });
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(summary); toast('✓'); }
+      } catch (_) {}
+    };
+
+    render();
+  </script>
+</body>
+</html>
