@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>تيكو</title>
+  <style>
+    :root {
+      --pink-top: #f7c6d8;
+      --pink-mid: #fce4ee;
+      --bg: #ffffff;
+      --ink: #17131d;
+      --muted: #6f677a;
+      --line: rgba(23, 19, 29, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; }
+    html, body {
+      margin: 0; min-height: 100%; width: 100%;
+      background: linear-gradient(180deg, var(--pink-top) 0%, var(--pink-mid) 36%, var(--bg) 72%);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 460px; min-height: 100dvh; margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding: calc(env(safe-area-inset-top) + 12px) 22px calc(env(safe-area-inset-bottom) + 20px);
+    }
+    .top { display: flex; align-items: center; gap: 10px; height: 34px; }
+    .back {
+      width: 32px; height: 32px; border: 0; border-radius: 50%;
+      background: rgba(255,255,255,.7); color: var(--ink); font-size: 18px; cursor: pointer; flex: 0 0 auto;
+    }
+    .back.hide { visibility: hidden; }
+    .track { flex: 1; height: 4px; background: rgba(23,19,29,.12); border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 25%; background: var(--ink); border-radius: 99px; transition: width .35s ease; }
+    .lang-sel {
+      height: 32px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,.85); color: var(--ink);
+      font-size: 12px; font-weight: 700; padding: 0 10px; outline: none; cursor: pointer;
+    }
+
+    .body { flex: 1; padding: 26px 0 14px; display: flex; flex-direction: column; }
+    .screen { display: none; flex-direction: column; animation: up .3s ease; }
+    .screen.active { display: flex; }
+    @keyframes up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    h1 { font-size: 27px; line-height: 1.28; font-weight: 800; margin: 0 0 10px; letter-spacing: -.4px; }
+    .sub { font-size: 15px; color: var(--muted); margin: 0 0 20px; line-height: 1.5; }
+
+    .inp {
+      width: 100%; padding: 15px 16px; border-radius: 16px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.85);
+      font-size: 16px; color: var(--ink); outline: none; margin-bottom: 12px;
+    }
+    .inp:focus { background: #fff; border-color: var(--ink); }
+
+    .opts { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      width: 100%; text-align: inherit; padding: 15px 16px; border-radius: 16px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.8);
+      color: var(--ink); font-size: 15.5px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .opt.on { background: #fff; border-color: var(--ink); }
+    .chk { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(23,19,29,.25); display: grid; place-items: center; font-size: 12px; flex: 0 0 auto; }
+    .opt.on .chk { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .opt.on .chk::after { content: "✓"; }
+
+    .loader { flex: 1; display: grid; place-items: center; text-align: center; padding: 60px 10px; }
+    .pulse {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #f29ec0 60%, #d46a9e);
+      animation: p 1.4s ease-in-out infinite; margin: 0 auto 20px;
+    }
+    @keyframes p { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+    .mirror {
+      background: rgba(255,255,255,.92); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px; font-size: 16px; line-height: 1.65; margin-bottom: 18px;
+    }
+    .plan { display: flex; flex-direction: column; gap: 8px; }
+    .plan-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 15px;
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; font-weight: 700; }
+
+    .axes-grid { display: grid; gap: 10px; margin-top: 6px; }
+    .axis-card {
+      padding: 14px 15px; border-radius: 16px;
+      background: rgba(255,255,255,.92); border: 1px solid var(--line);
+    }
+    .axis-card strong { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .axis-card span { font-size: 15px; line-height: 1.55; color: var(--ink); }
+
+    .foot { padding-top: 10px; }
+    .btn {
+      width: 100%; height: 56px; border: 0; border-radius: 99px;
+      background: var(--ink); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: .3; cursor: not-allowed; }
+    .note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <button class="back hide" id="back" aria-label="Back">›</button>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <select class="lang-sel" id="langSelect" aria-label="Language"></select>
+    </div>
+
+    <main class="body">
+      <section class="screen active" id="s0">
+        <h1 id="q0Title"></h1>
+        <p class="sub" id="q0Sub"></p>
+        <input class="inp" id="name" />
+        <div class="opts" data-k="dream" id="dreamOpts"></div>
+        <input class="inp hide" id="dreamCustom" style="margin-top:10px" />
+      </section>
+
+      <section class="screen" id="s1">
+        <h1 id="q1Title"></h1>
+        <p class="sub" id="q1Sub"></p>
+        <div class="opts" data-k="work" id="workOpts"></div>
+        <input class="inp hide" id="workCustom" style="margin-top:10px" />
+      </section>
+
+      <section class="screen" id="s2">
+        <h1 id="q2Title"></h1>
+        <p class="sub" id="q2Sub"></p>
+        <div class="opts" data-k="partner" id="partnerOpts"></div>
+        <input class="inp" id="entity" style="margin-top:12px" />
+      </section>
+
+      <section class="screen" id="s3">
+        <div class="loader">
+          <div>
+            <div class="pulse"></div>
+            <div id="lTitle" style="font-size:20px;font-weight:800"></div>
+            <div id="lSub" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="s4">
+        <h1 id="mTitle"></h1>
+        <div class="mirror" id="mirror"></div>
+        <div class="plan">
+          <div class="plan-row"><span id="row1Label"></span><span class="ltr">$5.00</span></div>
+          <div class="plan-row"><span id="row2Label"></span><span class="ltr">6 Axes</span></div>
+          <div class="plan-row"><span id="row3Label"></span><span class="ltr">1x</span></div>
+        </div>
+      </section>
+
+      <section class="screen" id="s5">
+        <h1 id="planTitle"></h1>
+        <p class="sub" id="planMeta"></p>
+        <div class="axes-grid" id="axesGrid"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <button class="btn" id="btn" disabled></button>
+      <div class="note" id="note"></div>
+    </footer>
+  </div>
+
+  <script>
+    const PAYMENT_URL = "";
+    const REDIRECT_MODE = "index"; // "index" -> ./index.html?unlocked=1 | "inline" -> s5
+
+    const LANGS = [
+      { code: "ar", label: "العربية", rtl: true },
+      { code: "en", label: "English", rtl: false },
+      { code: "fr", label: "Français", rtl: false },
+      { code: "es", label: "Español", rtl: false },
+      { code: "de", label: "Deutsch", rtl: false },
+      { code: "it", label: "Italiano", rtl: false },
+      { code: "pt", label: "Português", rtl: false },
+      { code: "tr", label: "Türkçe", rtl: false },
+      { code: "fa", label: "فارسی", rtl: true },
+      { code: "ur", label: "اردو", rtl: true },
+      { code: "ru", label: "Русский", rtl: false },
+      { code: "ja", label: "日本語", rtl: false },
+      { code: "ko", label: "한국어", rtl: false },
+      { code: "zh", label: "中文", rtl: false },
+      { code: "hi", label: "हिन्दी", rtl: false },
+      { code: "he", label: "עברית", rtl: true }
+    ];
+
+    const NOTE_PAY_16 = {
+      ar: "دفعة واحدة $5.00 • استخدام لمرة واحدة • بلا اشتراك",
+      en: "$5.00 one-time • Single use • No subscription",
+      fr: "5,00 $ en une fois • Usage unique • Sans abonnement",
+      es: "$5.00 pago único • Un solo uso • Sin suscripción",
+      de: "5,00 $ einmalig • Einmalige Nutzung • Kein Abo",
+      it: "5,00 $ una tantum • Uso singolo • Nessun abbonamento",
+      pt: "$5.00 pagamento único • Uso único • Sem assinatura",
+      tr: "Tek seferlik $5.00 • Tek kullanım • Abonelik yok",
+      fa: "پرداخت یک‌باره $5.00 • یک‌بار مصرف • بدون اشتراک",
+      ur: "ایک بار $5.00 • صرف ایک بار استعمال • کوئی سبسکرپشن نہیں",
+      ru: "$5.00 разово • Однократное использование • Без подписки",
+      ja: "買い切り $5.00 • 1回限り • サブスクなし",
+      ko: "일회성 $5.00 • 1회 사용 • 구독 없음",
+      zh: "一次性 $5.00 • 仅限单次使用 • 无订阅",
+      hi: "एक बार $5.00 • एकल उपयोग • कोई सदस्यता नहीं",
+      he: "תשלום חד-פעמי $5.00 • שימוש חד-פעמי • ללא מנוי"
+    };
+
+    const I18N = {
+      ar: {
+        appName: "تيكو",
+        q0Title: "أين تعيش في حياة الحلم؟", q0Sub: "3 أسئلة فقط قبل فتح تيكو.",
+        namePh: "اسمك الأول (اختياري)",
+        dreams: [["مدينة عالمية", "مدينة عالمية"], ["قرب البحر", "قرب البحر"], ["بلد جديد", "بلد جديد"], ["custom", "مكان آخر…"]],
+        dreamCustomPh: "اكتب المكان",
+        q1Title: "كيف تشعر تجاه عملك؟", q1Sub: "اختر الأقرب لليوم.",
+        works: [["مُرهق وتائه", "مُرهق وتائه"], ["عالق في الروتين", "عالق في الروتين"], ["طاقتي تضيع", "طاقتي تضيع"], ["custom", "شعور آخر…"]],
+        workCustomPh: "اكتب شعورك",
+        q2Title: "من الشريك الذي تتواصل معه؟", q2Sub: "نجهز لك جسر البداية.",
+        partners: [["شريك التركيز والتنفيذ", "شريك التركيز والتنفيذ"], ["شريك التوازن والفرص", "شريك التوازن والفرص"]],
+        entityPh: "اسم الشركة أو الجهة (اختياري)",
+        load1: "نحلل إجاباتك…", load2: "نجهز مسودة الاتصال…",
+        mTitle: "خطتك جاهزة",
+        mirror: (who, d, w, p, t) => `${who}تريد <strong>${d}</strong>، لكنك الآن <strong>${w}</strong>. الخطوة التالية تبدأ مع <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `يا ${n}، `,
+        row1: "المكان والإيقاع", row2: "المحاور الستة", row3: "استخدام لمرة واحدة",
+        ctaNext: "متابعة", ctaUnlock: "فتح تيكو", ctaGo: "الانتقال إلى تيكو",
+        noteInit: "على جهازك فقط • بلا حسابات", noteDone: "تم التفعيل محلياً (tico_unlocked = 1)",
+        planTitle: "خطة محاورك الستة في تيكو", planMetaPrefix: "مفعّلة محلياً على جهازك.",
+        axes: { dream: "المكان والهوية", work: "العمل والطاقة", partner: "الشريك والاتصال", sleep: "النوم والتعافي", boundaries: "الوقت والحدود", projects: "المشاريع والملكية" },
+        solutions: {
+          dream: {
+            "مدينة عالمية": "مؤقت جلسات مركزة 50/10 مع تقليل الإشعارات غير العاجلة قبل الظهر لمواءمة إيقاع الأسواق الدولية.",
+            "قرب البحر": "نافذة صباحية هادئة (فطور + حركة خفيفة) ثم قفل مهمة واحدة رئيسية حتى لا يذوب الهدوء في المماطلة.",
+            "بلد جديد": "حصر المهام الأساسية في 3 بنود يومية قابلة للتنفيذ من الهاتف دون اعتماد على موقع ثابت.",
+            custom: "تحويل مكان الحلم المكتوب إلى جملة هوية ثابتة أعلى لوحة تيكو بعد التفعيل."
+          },
+          work: {
+            "مُرهق وتائه": "إلغاء القوائم الطويلة اليوم والاكتفاء بمهمة واحدة غير قابلة للتأجيل لخفض عبء القرارات.",
+            "عالق في الروتين": "تغيير ترتيب أول 30 دقيقة صباحاً مع إنجاز مسودة أو خطوة صغيرة قابلة للقياس.",
+            "طاقتي تضيع": "جلسة تركيز واحدة بصوت محيطي هادئ قبل فتح أي صندوق بريد أو منصة.",
+            custom: "ربط الشعور المكتوب مباشرة ببطاقة «أول خطوة» داخل شاشة تيكو."
+          },
+          partner: {
+            "شريك التركيز والتنفيذ": "افتتاحية من سطرين: ما الذي تملكه الآن + الخطوة المطلوبة تحديداً بدون إطالة.",
+            "شريك التوازن والفرص": "ملخص سريع للرؤية مع طلب رد قصير لا يتجاوز 3 نقاط وتحديد حدود زمنية واضحة."
+          },
+          sleep: "اعتماد دورات نوم 90 دقيقة وتثبيت ساعة الاستيقاظ قبل ضبط منبهات العمل.",
+          boundaries: "تحديد سقف أقصى لـ 3 جلسات عميقة يومياً وتأجيل أي طلب جانبي إلى خانة الانتظار.",
+          projects: "إغلاق نسخة قابلة للمشاركة من الملف الحالي قبل فتح فكرة جديدة أو تعديل جمالي إضافي."
+        }
+      },
+      en: {
+        appName: "Tiko",
+        q0Title: "Where do you live in your dream life?", q0Sub: "3 quick questions before unlocking Tiko.",
+        namePh: "First name (optional)",
+        dreams: [["Global city", "Global city"], ["By the sea", "By the sea"], ["New country", "New country"], ["custom", "Write my own…"]],
+        dreamCustomPh: "Type the place",
+        q1Title: "How do you feel about your work?", q1Sub: "Pick what fits today best.",
+        works: [["Burned out & lost", "Burned out & lost"], ["Stuck in routine", "Stuck in routine"], ["Energy leaking", "Energy leaking"], ["custom", "Custom feeling…"]],
+        workCustomPh: "Type your feeling",
+        q2Title: "Which partner are you reaching out to?", q2Sub: "We’ll draft your opening bridge.",
+        partners: [["Focus & execution partner", "Focus & execution partner"], ["Balance & opportunity partner", "Balance & opportunity partner"]],
+        entityPh: "Company or org name (optional)",
+        load1: "Analyzing your answers…", load2: "Drafting outreach…",
+        mTitle: "Your plan is ready",
+        mirror: (who, d, w, p, t) => `${who}you want <strong>${d}</strong>, yet right now you feel <strong>${w}</strong>. Next step starts with <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Place & rhythm", row2: "Six axes", row3: "Single use",
+        ctaNext: "Continue", ctaUnlock: "Unlock Tiko", ctaGo: "Open Tiko",
+        noteInit: "On-device only • No accounts", noteDone: "Unlocked locally (tico_unlocked = 1)",
+        planTitle: "Your 6-Axis Tiko Plan", planMetaPrefix: "Active locally on your device.",
+        axes: { dream: "Place & Identity", work: "Work & Energy", partner: "Partner & Outreach", sleep: "Sleep & Recovery", boundaries: "Time & Boundaries", projects: "Projects & Ownership" },
+        solutions: {
+          dream: {
+            "Global city": "50/10 focus timers with non-urgent alerts muted before noon to match global hours.",
+            "By the sea": "Quiet morning window (breakfast + light movement) before locking one core task.",
+            "New country": "Keep daily essentials to 3 mobile-ready items independent of fixed geography.",
+            custom: "Turn your written dream place into a pinned identity line at the top of Tiko."
+          },
+          work: {
+            "Burned out & lost": "Drop long lists today and lock one non-negotiable task to cut decision fatigue.",
+            "Stuck in routine": "Shift the first 30 minutes of your morning with one measurable draft step.",
+            "Energy leaking": "One ambient focus session before opening any inbox or feed.",
+            custom: "Link your custom feeling directly to Tiko’s First Step card."
+          },
+          partner: {
+            "Focus & execution partner": "Two-line opener: what you have ready now + exact ask with zero fluff.",
+            "Balance & opportunity partner": "Concise vision brief asking for a 3-point reply and clear timeline."
+          },
+          sleep: "Use 90-minute sleep cycles and anchor wake time before setting work alarms.",
+          boundaries: "Cap deep sessions at 3 per day and park side requests in a holding queue.",
+          projects: "Ship a shareable version of the current file before opening a new idea."
+        }
+      },
+      fr: {
+        appName: "Tiko",
+        q0Title: "Où vivez-vous dans votre vie rêvée ?", q0Sub: "3 questions rapides avant d’ouvrir Tiko.",
+        namePh: "Prénom (optionnel)",
+        dreams: [["Ville mondiale", "Ville mondiale"], ["Bord de mer", "Bord de mer"], ["Nouveau pays", "Nouveau pays"], ["custom", "Écrire un lieu…"]],
+        dreamCustomPh: "Saisir le lieu",
+        q1Title: "Comment ressentez-vous votre travail ?", q1Sub: "Choisissez l’option la plus proche aujourd’hui.",
+        works: [["Épuisé et perdu", "Épuisé et perdu"], ["Bloqué dans la routine", "Bloqué dans la routine"], ["Énergie dispersée", "Énergie dispersée"], ["custom", "Autre ressenti…"]],
+        workCustomPh: "Saisir votre ressenti",
+        q2Title: "À quel partenaire vous adressez-vous ?", q2Sub: "Nous préparons votre premier message.",
+        partners: [["Partenaire focus & exécution", "Partenaire focus & exécution"], ["Partenaire équilibre & opportunités", "Partenaire équilibre & opportunités"]],
+        entityPh: "Entreprise ou organisation (optionnel)",
+        load1: "Analyse de vos réponses…", load2: "Préparation du brouillon…",
+        mTitle: "Votre plan est prêt",
+        mirror: (who, d, w, p, t) => `${who}vous voulez <strong>${d}</strong>, mais vous ressentez <strong>${w}</strong>. Prochaine étape avec <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Lieu & rythme", row2: "Six axes", row3: "Usage unique",
+        ctaNext: "Continuer", ctaUnlock: "Débloquer Tiko", ctaGo: "Ouvrir Tiko",
+        noteInit: "Sur l’appareil uniquement • Sans compte", noteDone: "Activé localement (tico_unlocked = 1)",
+        planTitle: "Votre plan Tiko en 6 axes", planMetaPrefix: "Actif localement sur votre appareil.",
+        axes: { dream: "Lieu & identité", work: "Travail & énergie", partner: "Partenaire & contact", sleep: "Sommeil & récupération", boundaries: "Temps & limites", projects: "Projets & propriété" },
+        solutions: {
+          dream: { "Ville mondiale": "Cycles 50/10 et alertes non urgentes coupées avant midi.", "Bord de mer": "Matin calme avant de verrouiller une tâche clé.", "Nouveau pays": "3 priorités mobiles sans dépendance locale.", custom: "Transformer le lieu saisi en ligne d’identité dans Tiko." },
+          work: { "Épuisé et perdu": "Une seule tâche prioritaire aujourd’hui.", "Bloqué dans la routine": "Changer les 30 premières minutes avec un brouillon.", "Énergie dispersée": "Une session focus avant toute boîte mail.", custom: "Relier votre ressenti à la carte Première étape." },
+          partner: { "Partenaire focus & exécution": "Ouverture en 2 lignes : prêt + demande précise.", "Partenaire équilibre & opportunités": "Résumé bref avec demande de réponse en 3 points." },
+          sleep: "Cycles de 90 min et heure de réveil fixe.", boundaries: "Max 3 sessions profondes par jour.", projects: "Publier une version partageable avant toute nouvelle idée." }
+        }
+      },
+      es: {
+        appName: "Tiko",
+        q0Title: "¿Dónde vives en tu vida ideal?", q0Sub: "3 preguntas antes de abrir Tiko.",
+        namePh: "Nombre (opcional)",
+        dreams: [["Ciudad global", "Ciudad global"], ["Junto al mar", "Junto al mar"], ["Nuevo país", "Nuevo país"], ["custom", "Escribir lugar…"]],
+        dreamCustomPh: "Escribe el lugar",
+        q1Title: "¿Cómo sientes tu trabajo hoy?", q1Sub: "Elige lo más cercano.",
+        works: [["Agotado y sin rumbo", "Agotado y sin rumbo"], ["Atrapado en la rutina", "Atrapado en la rutina"], ["Energía dispersa", "Energía dispersa"], ["custom", "Otro estado…"]],
+        workCustomPh: "Escribe tu estado",
+        q2Title: "¿Con qué socio vas a conectar?", q2Sub: "Preparamos el primer puente.",
+        partners: [["Socio de enfoque y ejecución", "Socio de enfoque y ejecución"], ["Socio de equilibrio y oportunidades", "Socio de equilibrio y oportunidades"]],
+        entityPh: "Empresa u organización (opcional)",
+        load1: "Analizando respuestas…", load2: "Preparando borrador…",
+        mTitle: "Tu plan está listo",
+        mirror: (who, d, w, p, t) => `${who}buscas <strong>${d}</strong>, pero hoy sientes <strong>${w}</strong>. Siguiente paso con <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Lugar y ritmo", row2: "Seis ejes", row3: "Un solo uso",
+        ctaNext: "Continuar", ctaUnlock: "Desbloquear Tiko", ctaGo: "Abrir Tiko",
+        noteInit: "Solo en tu dispositivo • Sin cuentas", noteDone: "Activado localmente (tico_unlocked = 1)",
+        planTitle: "Tu plan Tiko de 6 ejes", planMetaPrefix: "Activo localmente en tu equipo.",
+        axes: { dream: "Lugar e identidad", work: "Trabajo y energía", partner: "Socio y contacto", sleep: "Sueño y descanso", boundaries: "Tiempo y límites", projects: "Proyectos y autoría" },
+        solutions: {
+          dream: { "Ciudad global": "Bloques 50/10 y alertas en silencio hasta el mediodía.", "Junto al mar": "Mañana calmada antes de fijar una tarea clave.", "Nuevo país": "3 tareas móviles sin depender de un sitio fijo.", custom: "Fijar tu lugar en la cabecera de Tiko." },
+          work: { "Agotado y sin rumbo": "Una sola tarea no negociable hoy.", "Atrapado en la rutina": "Cambia los primeros 30 min con un avance medible.", "Energía dispersa": "Una sesión de enfoque antes del correo.", custom: "Vincular tu estado a Primer paso." },
+          partner: { "Socio de enfoque y ejecución": "Apertura en 2 líneas: listo + petición clara.", "Socio de equilibrio y oportunidades": "Resumen breve pidiendo 3 puntos clave." },
+          sleep: "Ciclos de 90 min y hora fija al despertar.", boundaries: "Máximo 3 sesiones profundas al día.", projects: "Cerrar versión compartible antes de abrir otra idea." }
+        }
+      },
+      de: {
+        appName: "Tiko",
+        q0Title: "Wo lebst du in deinem Traumleben?", q0Sub: "3 kurze Fragen vor dem Start von Tiko.",
+        namePh: "Vorname (optional)",
+        dreams: [["Weltstadt", "Weltstadt"], ["Am Meer", "Am Meer"], ["Neues Land", "Neues Land"], ["custom", "Eigenen Ort…"]],
+        dreamCustomPh: "Ort eingeben",
+        q1Title: "Wie fühlst du dich bei der Arbeit?", q1Sub: "Wähle das Passendste für heute.",
+        works: [["Erschöpft & orientierungslos", "Erschöpft & orientierungslos"], ["In Routine gefangen", "In Routine gefangen"], ["Energie geht verloren", "Energie geht verloren"], ["custom", "Anderes Gefühl…"]],
+        workCustomPh: "Gefühl eingeben",
+        q2Title: "Mit welchem Partner nimmst du Kontakt auf?", q2Sub: "Wir bereiten den Einstieg vor.",
+        partners: [["Fokus- & Umsetzungspartner", "Fokus- & Umsetzungspartner"], ["Balance- & Chancenpartner", "Balance- & Chancenpartner"]],
+        entityPh: "Firma oder Stelle (optional)",
+        load1: "Antworten werden geprüft…", load2: "Entwurf wird erstellt…",
+        mTitle: "Dein Plan ist bereit",
+        mirror: (who, d, w, p, t) => `${who}du willst <strong>${d}</strong>, fühlst dich aber <strong>${w}</strong>. Nächster Schritt mit <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Ort & Rhythmus", row2: "Sechs Achsen", row3: "Einmalig",
+        ctaNext: "Weiter", ctaUnlock: "Tiko freischalten", ctaGo: "Tiko öffnen",
+        noteInit: "Nur lokal • Keine Konten", noteDone: "Lokal aktiviert (tico_unlocked = 1)",
+        planTitle: "Dein Tiko 6-Achsen-Plan", planMetaPrefix: "Lokal auf deinem Gerät aktiv.",
+        axes: { dream: "Ort & Identität", work: "Arbeit & Energie", partner: "Partner & Kontakt", sleep: "Schlaf & Erholung", boundaries: "Zeit & Grenzen", projects: "Projekte & Rechte" },
+        solutions: {
+          dream: { "Weltstadt": "50/10-Fokus mit stummen Meldungen bis Mittag.", "Am Meer": "Ruhiger Morgen vor der Hauptaufgabe.", "Neues Land": "3 mobile Kernpunkte ohne festen Ort.", custom: "Ort als Identitätszeile in Tiko fixieren." },
+          work: { "Erschöpft & orientierungslos": "Nur eine Pflichtaufgabe heute.", "In Routine gefangen": "Erste 30 Min mit kleinem Entwurf ändern.", "Energie geht verloren": "Ein Fokus-Slot vor Postfächern.", custom: "Gefühl mit Erste-Schritt-Karte verknüpfen." },
+          partner: { "Fokus- & Umsetzungspartner": "2-Zeilen-Einstieg: Stand + klare Bitte.", "Balance- & Chancenpartner": "Kurze Vision mit 3-Punkte-Antwort." },
+          sleep: "90-Minuten-Zyklen und feste Weckzeit.", boundaries: "Max. 3 tiefe Sessions pro Tag.", projects: "Teilbare Version vor neuer Idee fertigstellen." }
+        }
+      },
+      it: {
+        appName: "Tiko",
+        q0Title: "Dove vivi nella vita dei tuoi sogni?", q0Sub: "3 domande prima di sbloccare Tiko.",
+        namePh: "Nome (facoltativo)",
+        dreams: [["Città globale", "Città globale"], ["Vicino al mare", "Vicino al mare"], ["Nuovo paese", "Nuovo paese"], ["custom", "Scrivi luogo…"]],
+        dreamCustomPh: "Scrivi il luogo",
+        q1Title: "Come senti il tuo lavoro oggi?", q1Sub: "Scegli l’opzione più vicina.",
+        works: [["Esausto e disorientato", "Esausto e disorientato"], ["Bloccato nella routine", "Bloccato nella routine"], ["Energia in calo", "Energia in calo"], ["custom", "Altra sensazione…"]],
+        workCustomPh: "Scrivi la sensazione",
+        q2Title: "A quale partner vuoi scrivere?", q2Sub: "Prepariamo il primo ponte.",
+        partners: [["Partner focus ed esecuzione", "Partner focus ed esecuzione"], ["Partner equilibrio e opportunità", "Partner equilibrio e opportunità"]],
+        entityPh: "Azienda o ente (facoltativo)",
+        load1: "Analisi risposte…", load2: "Bozza contatto…",
+        mTitle: "Il tuo piano è pronto",
+        mirror: (who, d, w, p, t) => `${who}vuoi <strong>${d}</strong>, ma ora senti <strong>${w}</strong>. Prossimo passo con <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Luogo e ritmo", row2: "Sei assi", row3: "Uso singolo",
+        ctaNext: "Continua", ctaUnlock: "Sblocca Tiko", ctaGo: "Apri Tiko",
+        noteInit: "Solo sul dispositivo • Nessun account", noteDone: "Attivato in locale (tico_unlocked = 1)",
+        planTitle: "Il tuo piano Tiko a 6 assi", planMetaPrefix: "Attivo in locale sul dispositivo.",
+        axes: { dream: "Luogo e identità", work: "Lavoro ed energia", partner: "Partner e contatto", sleep: "Sonno e recupero", boundaries: "Tempo e limiti", projects: "Progetti e titolarità" },
+        solutions: {
+          dream: { "Città globale": "Sessioni 50/10 e notifiche silenziate fino a mezzogiorno.", "Vicino al mare": "Mattina calma prima di un compito chiave.", "Nuovo paese": "3 priorità mobili senza sede fissa.", custom: "Fissa il luogo in cima a Tiko." },
+          work: { "Esausto e disorientato": "Una sola priorità non rimandabile oggi.", "Bloccato nella routine": "Cambia i primi 30 min con una bozza.", "Energia in calo": "Un blocco focus prima della posta.", custom: "Collega lo stato a Primo passo." },
+          partner: { "Partner focus ed esecuzione": "Apertura in 2 righe: pronto + richiesta chiara.", "Partner equilibrio e opportunità": "Sintesi breve con risposta in 3 punti." },
+          sleep: "Cicli da 90 min e sveglia costante.", boundaries: "Max 3 sessioni profonde al giorno.", projects: "Chiudi una versione condivisibile prima di altro." }
+        }
+      },
+      pt: {
+        appName: "Tiko",
+        q0Title: "Onde você vive na vida dos seus sonhos?", q0Sub: "3 perguntas antes de abrir o Tiko.",
+        namePh: "Primeiro nome (opcional)",
+        dreams: [["Cidade global", "Cidade global"], ["Perto do mar", "Perto do mar"], ["Novo país", "Novo país"], ["custom", "Escrever local…"]],
+        dreamCustomPh: "Digite o local",
+        q1Title: "Como você sente seu trabalho hoje?", q1Sub: "Escolha o mais próximo.",
+        works: [["Esgotado e perdido", "Esgotado e perdido"], ["Preso na rotina", "Preso na rotina"], ["Energia vazando", "Energia vazando"], ["custom", "Outro sentimento…"]],
+        workCustomPh: "Digite seu sentimento",
+        q2Title: "Com qual parceiro você vai falar?", q2Sub: "Preparamos a ponte inicial.",
+        partners: [["Parceiro de foco e execução", "Parceiro de foco e execução"], ["Parceiro de equilíbrio e oportunidades", "Parceiro de equilíbrio e oportunidades"]],
+        entityPh: "Empresa ou órgão (opcional)",
+        load1: "Analisando respostas…", load2: "Preparando rascunho…",
+        mTitle: "Seu plano está pronto",
+        mirror: (who, d, w, p, t) => `${who}você quer <strong>${d}</strong>, mas hoje sente <strong>${w}</strong>. Próximo passo com <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Lugar e ritmo", row2: "Seis eixos", row3: "Uso único",
+        ctaNext: "Continuar", ctaUnlock: "Desbloquear Tiko", ctaGo: "Abrir Tiko",
+        noteInit: "Apenas no aparelho • Sem contas", noteDone: "Ativado localmente (tico_unlocked = 1)",
+        planTitle: "Seu plano Tiko de 6 eixos", planMetaPrefix: "Ativo localmente no seu aparelho.",
+        axes: { dream: "Lugar e identidade", work: "Trabalho e energia", partner: "Parceiro e contato", sleep: "Sono e recuperação", boundaries: "Tempo e limites", projects: "Projetos e autoria" },
+        solutions: {
+          dream: { "Cidade global": "Ciclos 50/10 e alertas pausados até o meio-dia.", "Perto do mar": "Manhã calma antes de travar uma tarefa.", "Novo país": "3 itens móveis sem local fixo.", custom: "Fixar o local no topo do Tiko." },
+          work: { "Esgotado e perdido": "Apenas uma tarefa essencial hoje.", "Preso na rotina": "Mude os 30 min iniciais com rascunho.", "Energia vazando": "Um bloco de foco antes do e-mail.", custom: "Ligar o sentimento ao Primeiro passo." },
+          partner: { "Parceiro de foco e execução": "Abertura em 2 linhas: pronto + pedido claro.", "Parceiro de equilíbrio e oportunidades": "Resumo curto pedindo 3 pontos." },
+          sleep: "Ciclos de 90 min e despertar fixo.", boundaries: "Máx. 3 sessões profundas por dia.", projects: "Fechar versão compartilhável antes de nova ideia." }
+        }
+      },
+      tr: {
+        appName: "Tiko",
+        q0Title: "Hayalindeki yaşamda nerede yaşıyorsun?", q0Sub: "Tiko’yu açmadan önce 3 kısa soru.",
+        namePh: "İlk adın (isteğe bağlı)",
+        dreams: [["Küresel şehir", "Küresel şehir"], ["Deniz kenarı", "Deniz kenarı"], ["Yeni ülke", "Yeni ülke"], ["custom", "Başka yer yaz…"]],
+        dreamCustomPh: "Yeri yaz",
+        q1Title: "İşinle ilgili nasıl hissediyorsun?", q1Sub: "Bugüne en yakın olanı seç.",
+        works: [["Tükenmiş ve kayıp", "Tükenmiş ve kayıp"], ["Rutine sıkışmış", "Rutine sıkışmış"], ["Enerjim dağılıyor", "Enerjim dağılıyor"], ["custom", "Başka his…"]],
+        workCustomPh: "Hislerini yaz",
+        q2Title: "Hangi ortakla iletişime geçiyorsun?", q2Sub: "İlk köprüyü hazırlıyoruz.",
+        partners: [["Odak ve uygulama ortağı", "Odak ve uygulama ortağı"], ["Denge ve fırsat ortağı", "Denge ve fırsat ortağı"]],
+        entityPh: "Şirket veya kurum (isteğe bağlı)",
+        load1: "Yanıtların analiz ediliyor…", load2: "Taslak hazırlanıyor…",
+        mTitle: "Planın hazır",
+        mirror: (who, d, w, p, t) => `${who}<strong>${d}</strong> istiyorsun ama şu an <strong>${w}</strong>. Sonraki adım <strong>${p}${t}</strong> ile.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Yer ve ritim", row2: "Altı eksen", row3: "Tek kullanım",
+        ctaNext: "Devam", ctaUnlock: "Tiko’yu aç", ctaGo: "Tiko’ya git",
+        noteInit: "Yalnızca cihazda • Hesap yok", noteDone: "Yerel olarak açıldı (tico_unlocked = 1)",
+        planTitle: "6 Eksenli Tiko Planın", planMetaPrefix: "Cihazında yerel olarak aktif.",
+        axes: { dream: "Yer ve kimlik", work: "İş ve enerji", partner: "Ortak ve iletişim", sleep: "Uyku ve toparlanma", boundaries: "Zaman ve sınırlar", projects: "Projeler ve sahiplik" },
+        solutions: {
+          dream: { "Küresel şehir": "Öğlene kadar sessiz bildirimlerle 50/10 odak.", "Deniz kenarı": "Ana görevden önce sakin sabah.", "Yeni ülke": "Sabit mekana bağlı olmayan 3 madde.", custom: "Yeri Tiko üst bandına sabitle." },
+          work: { "Tükenmiş ve kayıp": "Bugün tek bir kritik görev.", "Rutine sıkışmış": "İlk 30 dakikayı taslakla değiştir.", "Enerjim dağılıyor": "Gelen kutusundan önce odak seansı.", custom: "Hissi İlk Adım kartına bağla." },
+          partner: { "Odak ve uygulama ortağı": "2 satırlık açılış: hazır + net talep.", "Denge ve fırsat ortağı": "3 maddelik yanıt isteyen kısa özet." },
+          sleep: "90 dakikalık uyku döngüleri.", boundaries: "Günde en fazla 3 derin seans.", projects: "Yeni fikirden önce paylaşılabilir sürüm." }
+        }
+      },
+      fa: {
+        appName: "تیکو",
+        q0Title: "در زندگی رؤیایی خود کجا زندگی می‌کنید؟", q0Sub: "۳ سؤال کوتاه پیش از باز شدن تیکو.",
+        namePh: "نام کوچک (اختیاری)",
+        dreams: [["شهر جهانی", "شهر جهانی"], ["کنار دریا", "کنار دریا"], ["کشور جدید", "کشور جدید"], ["custom", "نوشتن مکان…"]],
+        dreamCustomPh: "مکان را بنویسید",
+        q1Title: "نسبت به کارتان چه حسی دارید؟", q1Sub: "نزدیک‌ترین حالت امروز را انتخاب کنید.",
+        works: [["خسته و سردرگم", "خسته و سردرگم"], ["گیر کرده در روتین", "گیر کرده در روتین"], ["اتلاف انرژی", "اتلاف انرژی"], ["custom", "حس دیگر…"]],
+        workCustomPh: "حس خود را بنویسید",
+        q2Title: "با کدام شریک ارتباط می‌گیرید؟", q2Sub: "مسیر آغاز را آماده می‌کنیم.",
+        partners: [["شریک تمرکز و اجرا", "شریک تمرکز و اجرا"], ["شریک تعادل و فرصت", "شریک تعادل و فرصت"]],
+        entityPh: "نام شرکت یا نهاد (اختیاری)",
+        load1: "در حال تحلیل پاسخ‌ها…", load2: "آماده‌سازی پیش‌نویس…",
+        mTitle: "برنامه شما آماده است",
+        mirror: (who, d, w, p, t) => `${who}شما <strong>${d}</strong> می‌خواهید، اما اکنون <strong>${w}</strong> هستید. گام بعدی با <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}، `,
+        row1: "مکان و ریتم", row2: "شش محور", row3: "یک‌بار مصرف",
+        ctaNext: "ادامه", ctaUnlock: "باز کردن تیکو", ctaGo: "ورود به تیکو",
+        noteInit: "فقط روی دستگاه • بدون حساب", noteDone: "فعال شد (tico_unlocked = 1)",
+        planTitle: "برنامه ۶ محوری تیکو", planMetaPrefix: "روی دستگاه شما فعال است.",
+        axes: { dream: "مکان و هویت", work: "کار و انرژی", partner: "شریک و ارتباط", sleep: "خواب و بازیابی", boundaries: "زمان و مرزها", projects: "پروژه‌ها و مالکیت" },
+        solutions: {
+          dream: { "شهر جهانی": "تایمر ۵۰/۱۰ با سکوت اعلان‌ها تا ظهر.", "کنار دریا": "صبح آرام پیش از قفل کردن یک کار اصلی.", "کشور جدید": "۳ اولویت موبایلی بدون وابستگی مکانی.", custom: "تبدیل مکان به جمله هویت در تیکو." },
+          work: { "خسته و سردرگم": "فقط یک کار غیرقابل تعویق امروز.", "گیر کرده در روتین": "تغییر ۳۰ دقیقه اول با یک پیش‌نویس.", "اتلاف انرژی": "یک جلسه تمرکز قبل از ایمیل.", custom: "اتصال حس به کارت گام اول." },
+          partner: { "شریک تمرکز و اجرا": "شروع دوخطی: آماده + درخواست دقیق.", "شریک تعادل و فرصت": "خلاصه کوتاه با درخواست پاسخ ۳ نکته‌ای." },
+          sleep: "چرخه خواب ۹۰ دقیقه‌ای و بیداری ثابت.", boundaries: "حداکثر ۳ جلسه عمیق در روز.", projects: "انتشار نسخه قابل اشتراک قبل از ایده جدید." }
+        }
+      },
+      ur: {
+        appName: "ٹیکو",
+        q0Title: "آپ اپنی خوابیدہ زندگی میں کہاں رہتے ہیں؟", q0Sub: "ٹیکو کھولنے سے پہلے 3 مختصر سوالات۔",
+        namePh: "پہلا نام (اختیاری)",
+        dreams: [["عالمی شہر", "عالمی شہر"], ["سمندر کے قریب", "سمندر کے قریب"], ["نیا ملک", "نیا ملک"], ["custom", "اپنی جگہ لکھیں…"]],
+        dreamCustomPh: "جگہ لکھیں",
+        q1Title: "اپنے کام کے بارے میں کیسا محسوس کرتے ہیں؟", q1Sub: "آج کے لیے درست انتخاب کریں۔",
+        works: [["تھکا ہوا اور الجھا ہوا", "تھکا ہوا اور الجھا ہوا"], ["روٹین میں پھنسا ہوا", "روٹین میں پھنسا ہوا"], ["توانائی ضائع ہو رہی ہے", "توانائی ضائع ہو رہی ہے"], ["custom", "کوئی اور احساس…"]],
+        workCustomPh: "احساس لکھیں",
+        q2Title: "آپ کس پارٹنر سے رابطہ کر رہے ہیں؟", q2Sub: "پہلا رابطہ تیار کر رہے ہیں۔",
+        partners: [["فوکس اور عمل پارٹنر", "فوکس اور عمل پارٹنر"], ["توازن اور مواقع پارٹنر", "توازن اور مواقع پارٹنر"]],
+        entityPh: "ادارہ یا کمپنی (اختیاری)",
+        load1: "جوابات کا جائزہ…", load2: "مسودہ تیار ہو رہا ہے…",
+        mTitle: "آپ کا منصوبہ تیار ہے",
+        mirror: (who, d, w, p, t) => `${who}آپ <strong>${d}</strong> چاہتے ہیں، مگر ابھی <strong>${w}</strong> ہیں۔ اگلا قدم <strong>${p}${t}</strong> کے ساتھ۔`,
+        whoPrefix: n => `${n}، `,
+        row1: "مقام اور رفتار", row2: "چھ محور", row3: "ایک بار استعمال",
+        ctaNext: "جاری رکھیں", ctaUnlock: "ٹیکو کھولیں", ctaGo: "ٹیکو میں جائیں",
+        noteInit: "صرف آلے پر • کوئی اکاؤنٹ نہیں", noteDone: "مقامی طور پر فعال (tico_unlocked = 1)",
+        planTitle: "ٹیکو کا 6 نکاتی منصوبہ", planMetaPrefix: "آپ کے آلے پر فعال ہے۔",
+        axes: { dream: "مقام اور شناخت", work: "کام اور توانائی", partner: "پارٹنر اور رابطہ", sleep: "نیند اور بحالی", boundaries: "وقت اور حدود", projects: "منصوبے اور ملکیت" },
+        solutions: {
+          dream: { "عالمی شہر": "دوپہر تک خاموش الرٹس کے ساتھ 50/10 فوکس۔", "سمندر کے قریب": "بڑے کام سے پہلے پرسکون صبح۔", "نیا ملک": "3 موبائل ترجیحات۔", custom: "مقام کو ٹیکو کے اوپر محفوظ کریں۔" },
+          work: { "تھکا ہوا اور الجھا ہوا": "آج صرف ایک لازمی کام۔", "روٹین میں پھنسا ہوا": "پہلے 30 منٹ میں چھوٹا مسودہ۔", "توانائی ضائع ہو رہی ہے": "ای میل سے پہلے فوکس سیشن۔", custom: "احساس کو پہلے قدم سے جوڑیں۔" },
+          partner: { "فوکس اور عمل پارٹنر": "دو سطری آغاز اور واضح درخواست۔", "توازن اور مواقع پارٹنر": "3 نکاتی جواب کے ساتھ مختصر خلاصہ۔" },
+          sleep: "90 منٹ نیند کے چکر۔", boundaries: "روزانہ زیادہ سے زیادہ 3 گہرے سیشن۔", projects: "نئے خیال سے پہلے قابلِ اشتراک مسودہ۔" }
+        }
+      },
+      ru: {
+        appName: "Tiko",
+        q0Title: "Где вы живёте в жизни мечты?", q0Sub: "3 вопроса до открытия Tiko.",
+        namePh: "Имя (необязательно)",
+        dreams: [["Мегаполис", "Мегаполис"], ["У моря", "У моря"], ["Новая страна", "Новая страна"], ["custom", "Своё место…"]],
+        dreamCustomPh: "Введите место",
+        q1Title: "Что вы чувствуете к работе?", q1Sub: "Выберите ближайший вариант.",
+        works: [["Выгорание и хаос", "Выгорание и хаос"], ["Рутина", "Рутина"], ["Утечка энергии", "Утечка энергии"], ["custom", "Другое чувство…"]],
+        workCustomPh: "Введите чувство",
+        q2Title: "С каким партнёром вы связываетесь?", q2Sub: "Готовим первый мостик.",
+        partners: [["Партнёр фокуса и дела", "Партнёр фокуса и дела"], ["Партнёр баланса и роста", "Партнёр баланса и роста"]],
+        entityPh: "Компания или проект (необязательно)",
+        load1: "Анализируем ответы…", load2: "Готовим черновик…",
+        mTitle: "Ваш план готов",
+        mirror: (who, d, w, p, t) => `${who}вы хотите <strong>${d}</strong>, но сейчас чувствуете <strong>${w}</strong>. Шаг с <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "Место и ритм", row2: "Шесть осей", row3: "Разовый вход",
+        ctaNext: "Далее", ctaUnlock: "Открыть Tiko", ctaGo: "Перейти в Tiko",
+        noteInit: "Только на устройстве • Без аккаунта", noteDone: "Открыто локально (tico_unlocked = 1)",
+        planTitle: "Ваш план Tiko из 6 осей", planMetaPrefix: "Активен локально на устройстве.",
+        axes: { dream: "Место и суть", work: "Работа и энергия", partner: "Партнёр и связь", sleep: "Сон и отдых", boundaries: "Время и рамки", projects: "Проекты и права" },
+        solutions: {
+          dream: { "Мегаполис": "Фокус 50/10 и тишина до полудня.", "У моря": "Спокойное утро до главной задачи.", "Новая страна": "3 мобильных пункта без привязки.", custom: "Закрепить место в шапке Tiko." },
+          work: { "Выгорание и хаос": "Одна главная задача на сегодня.", "Рутина": "Сдвинуть первые 30 мин черновиком.", "Утечка энергии": "Сессия фокуса до почты.", custom: "Связать чувство с первым шагом." },
+          partner: { "Партнёр фокуса и дела": "2 строки: готовность + запрос.", "Партнёр баланса и роста": "Краткое видение и 3 пункта." },
+          sleep: "Циклы сна по 90 минут.", boundaries: "До 3 глубоких сессий в день.", projects: "Готовая версия до новой идеи." }
+        }
+      },
+      ja: {
+        appName: "Tiko",
+        q0Title: "理想の人生でどこに住んでいますか？", q0Sub: "Tikoを開く前の3つの質問。",
+        namePh: "下の名前（任意）",
+        dreams: [["国際都市", "国際都市"], ["海の近く", "海の近く"], ["新しい国", "新しい国"], ["custom", "自分で書く…"]],
+        dreamCustomPh: "場所を入力",
+        q1Title: "今の仕事にどう感じていますか？", q1Sub: "今日に一番近いものを選択。",
+        works: [["燃え尽き・迷い", "燃え尽き・迷い"], ["ルーティン停滞", "ルーティン停滞"], ["エネルギー消耗", "エネルギー消耗"], ["custom", "その他の感覚…"]],
+        workCustomPh: "感覚を入力",
+        q2Title: "どのパートナーに連絡しますか？", q2Sub: "最初の接点を作ります。",
+        partners: [["集中と実行のパートナー", "集中と実行のパートナー"], ["バランスと機会のパートナー", "バランスと機会のパートナー"]],
+        entityPh: "会社・組織名（任意）",
+        load1: "回答を分析中…", load2: "下書きを作成中…",
+        mTitle: "プランが完成しました",
+        mirror: (who, d, w, p, t) => `${who}<strong>${d}</strong>を望みつつ、今は<strong>${w}</strong>。次は<strong>${p}${t}</strong>へ。`,
+        whoPrefix: n => `${n}さん、`,
+        row1: "場所とリズム", row2: "6軸プラン", row3: "1回限り",
+        ctaNext: "次へ", ctaUnlock: "Tikoを解除", ctaGo: "Tikoへ進む",
+        noteInit: "端末内のみ • アカウント不要", noteDone: "解除済み (tico_unlocked = 1)",
+        planTitle: "Tiko 6軸プラン", planMetaPrefix: "端末内で有効化済み。",
+        axes: { dream: "場所と軸", work: "仕事と力", partner: "相手と接点", sleep: "睡眠と回復", boundaries: "時間と境界", projects: "制作と権利" },
+        solutions: {
+          dream: { "国際都市": "昼まで通知を抑えた50/10集中。", "海の近く": "主タスク前の静かな朝。", "新しい国": "場所非依存の3項目。", custom: "場所をTiko上部に固定。" },
+          work: { "燃え尽き・迷い": "今日は最重要タスク1つだけ。", "ルーティン停滞": "最初の30分に下書きを配置。", "エネルギー消耗": "受信箱前に集中1回。", custom: "感覚を最初の1歩に連携。" },
+          partner: { "集中と実行のパートナー": "2行で現状と依頼を提示。", "バランスと機会のパートナー": "3点返信を求める簡潔な共有。" },
+          sleep: "90分サイクルと固定起床。", boundaries: "深い集中は1日3回まで。", projects: "共有版を出してから次へ。" }
+        }
+      },
+      ko: {
+        appName: "Tiko",
+        q0Title: "꿈꾸는 삶에서 어디에 살고 있나요?", q0Sub: "Tiko를 열기 전 3가지 질문.",
+        namePh: "이름 (선택)",
+        dreams: [["글로벌 도시", "글로벌 도시"], ["바다 근처", "바다 근처"], ["새 나라", "새 나라"], ["custom", "직접 입력…"]],
+        dreamCustomPh: "장소 입력",
+        q1Title: "지금 일이 어떻게 느껴지나요?", q1Sub: "오늘에 가까운 항목을 고르세요.",
+        works: [["소진·방황", "소진·방황"], ["루틴 정체", "루틴 정체"], ["에너지 누수", "에너지 누수"], ["custom", "다른 느낌…"]],
+        workCustomPh: "느낌 입력",
+        q2Title: "어떤 파트너에게 연락하나요?", q2Sub: "첫 연결을 준비합니다.",
+        partners: [["집중·실행 파트너", "집중·실행 파트너"], ["균형·기회 파트너", "균형·기회 파트너"]],
+        entityPh: "회사·기관명 (선택)",
+        load1: "답변 분석 중…", load2: "초안 준비 중…",
+        mTitle: "플랜이 준비되었습니다",
+        mirror: (who, d, w, p, t) => `${who}<strong>${d}</strong>을 원하지만 지금은 <strong>${w}</strong>. 다음은 <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "공간과 리듬", row2: "6축 플랜", row3: "1회 사용",
+        ctaNext: "계속", ctaUnlock: "Tiko 열기", ctaGo: "Tiko로 이동",
+        noteInit: "기기 저장 전용 • 계정 없음", noteDone: "로컬 활성화 (tico_unlocked = 1)",
+        planTitle: "Tiko 6축 플랜", planMetaPrefix: "기기에 로컬 적용됨.",
+        axes: { dream: "공간·정체성", work: "업무·에너지", partner: "파트너·연락", sleep: "수면·회복", boundaries: "시간·경계", projects: "프로젝트·권리" },
+        solutions: {
+          dream: { "글로벌 도시": "정오 전 알림 최소화 50/10.", "바다 근처": "핵심 작업 전 차분한 아침.", "새 나라": "이동형 3가지 핵심.", custom: "장소를 Tiko 상단에 고정." },
+          work: { "소진·방황": "오늘 핵심 작업 1개만.", "루틴 정체": "첫 30분을 초안으로 전환.", "에너지 누수": "메일 전 집중 세션.", custom: "느낌을 첫 단계에 연결." },
+          partner: { "집중·실행 파트너": "2줄 오프너와 명확한 요청.", "균형·기회 파트너": "3항목 회신을 묻는 요약." },
+          sleep: "90분 수면 주기 고정.", boundaries: "심화 세션 하루 최대 3회.", projects: "공유본 확정 후 새 아이디어." }
+        }
+      },
+      zh: {
+        appName: "Tiko",
+        q0Title: "在理想生活中你住在哪里？", q0Sub: "解锁 Tiko 前的 3 个问题。",
+        namePh: "名字（可选）",
+        dreams: [["国际都市", "国际都市"], ["海边安静处", "海边安静处"], ["新国家", "新国家"], ["custom", "自定义地点…"]],
+        dreamCustomPh: "输入地点",
+        q1Title: "你对目前的工作有何感受？", q1Sub: "选择最贴近今天的一项。",
+        works: [["疲惫迷茫", "疲惫迷茫"], ["困在惯例", "困在惯例"], ["精力流失", "精力流失"], ["custom", "其他感受…"]],
+        workCustomPh: "输入感受",
+        q2Title: "你要联系哪位伙伴？", q2Sub: "为你准备开场桥梁。",
+        partners: [["专注执行伙伴", "专注执行伙伴"], ["平衡机会伙伴", "平衡机会伙伴"]],
+        entityPh: "公司或机构（可选）",
+        load1: "正在分析你的回答…", load2: "正在生成草稿…",
+        mTitle: "你的计划已就绪",
+        mirror: (who, d, w, p, t) => `${who}你想住在<strong>${d}</strong>，但现在感到<strong>${w}</strong>。下一步对接<strong>${p}${t}</strong>。`,
+        whoPrefix: n => `${n}，`,
+        row1: "地点与节奏", row2: "六轴方案", row3: "单次使用",
+        ctaNext: "继续", ctaUnlock: "解锁 Tiko", ctaGo: "进入 Tiko",
+        noteInit: "仅存本机 • 无需登录", noteDone: "本地已解锁 (tico_unlocked = 1)",
+        planTitle: "你的 Tiko 六轴计划", planMetaPrefix: "已在本机生效。",
+        axes: { dream: "地点与身份", work: "工作与精力", partner: "伙伴与沟通", sleep: "睡眠与恢复", boundaries: "时间与边界", projects: "项目与归属" },
+        solutions: {
+          dream: { "国际都市": "午间前静默提醒与 50/10 专注。", "海边安静处": "锁定主任务前的安静早晨。", "新国家": "不依赖固定地点的 3 项。", custom: "将地点固定在 Tiko 顶部。" },
+          work: { "疲惫迷茫": "今天只保留 1 个核心任务。", "困在惯例": "用草稿改写前 30 分钟。", "精力流失": "看邮箱前先完成 1 次专注。", custom: "将感受关联到第一步卡片。" },
+          partner: { "专注执行伙伴": "两句话开场：现状 + 明确诉求。", "平衡机会伙伴": "简短愿景并请求 3 点回复。" },
+          sleep: "90 分钟睡眠周期与固定起床。", boundaries: "每天最多 3 次深度专注。", projects: "先发可分享版再开新想法。" }
+        }
+      },
+      hi: {
+        appName: "Tiko",
+        q0Title: "सपनों के जीवन में आप कहाँ रहते हैं?", q0Sub: "Tiko खोलने से पहले 3 छोटे सवाल।",
+        namePh: "पहला नाम (वैकल्पिक)",
+        dreams: [["वैश्विक शहर", "वैश्विक शहर"], ["समुद्र के पास", "समुद्र के पास"], ["नया देश", "नया देश"], ["custom", "अपनी जगह लिखें…"]],
+        dreamCustomPh: "जगह लिखें",
+        q1Title: "अपने काम को लेकर कैसा महसूस करते हैं?", q1Sub: "आज के लिए सही चुनें।",
+        works: [["थका हुआ और भ्रमित", "थका हुआ और भ्रमित"], ["रूटीन में अटका", "रूटीन में अटका"], ["ऊर्जा घट रही है", "ऊर्जा घट रही है"], ["custom", "अन्य भाव…"]],
+        workCustomPh: "भाव लिखें",
+        q2Title: "किस साझेदार से संपर्क कर रहे हैं?", q2Sub: "पहली कड़ी तैयार कर रहे हैं।",
+        partners: [["फ़ोकस व निष्पादन साझेदार", "फ़ोकस व निष्पादन साझेदार"], ["संतुलन व अवसर साझेदार", "संतुलन व अवसर साझेदार"]],
+        entityPh: "कंपनी या संस्था (वैकल्पिक)",
+        load1: "उत्तरों का विश्लेषण…", load2: "ड्राफ़्ट तैयार हो रहा है…",
+        mTitle: "आपकी योजना तैयार है",
+        mirror: (who, d, w, p, t) => `${who}आप <strong>${d}</strong> चाहते हैं, पर अभी <strong>${w}</strong> हैं। अगला कदम <strong>${p}${t}</strong>।`,
+        whoPrefix: n => `${n}, `,
+        row1: "स्थान और लय", row2: "छह अक्ष", row3: "एकल उपयोग",
+        ctaNext: "आगे बढ़ें", ctaUnlock: "Tiko खोलें", ctaGo: "Tiko पर जाएं",
+        noteInit: "केवल डिवाइस पर • कोई खाता नहीं", noteDone: "सक्रिय (tico_unlocked = 1)",
+        planTitle: "आपकी 6-अक्ष Tiko योजना", planMetaPrefix: "डिवाइस पर सक्रिय।",
+        axes: { dream: "स्थान और पहचान", work: "काम और ऊर्जा", partner: "साझेदार और संपर्क", sleep: "नींद और आराम", boundaries: "समय और सीमाएं", projects: "प्रोजेक्ट और अधिकार" },
+        solutions: {
+          dream: { "वैश्विक शहर": "दोपहर तक शांत अलर्ट के साथ 50/10।", "समुद्र के पास": "मुख्य काम से पहले शांत सुबह।", "नया देश": "3 मोबाइल-अनुकूल बिंदु।", custom: "स्थान को Tiko के शीर्ष पर रखें।" },
+          work: { "थका हुआ और भ्रमित": "आज केवल 1 अनिवार्य कार्य।", "रूटीन में अटका": "पहले 30 मिनट में छोटा ड्राफ़्ट।", "ऊर्जा घट रही है": "इनबॉक्स से पहले फ़ोकस सत्र।", custom: "भाव को पहले कदम से जोड़ें।" },
+          partner: { "फ़ोकस व निष्पादन साझेदार": "2 पंक्तियों में तैयारी व अनुरोध।", "संतुलन व अवसर साझेदार": "3 बिंदुओं वाला संक्षिप्त सार।" },
+          sleep: "90 मिनट नींद चक्र।", boundaries: "प्रतिदिन अधिकतम 3 गहरे सत्र।", projects: "नए विचार से पहले साझा करने योग्य प्रति।" }
+        }
+      },
+      he: {
+        appName: "טיקו",
+        q0Title: "איפה את/ה חי/ה בחיי החלום?", q0Sub: "3 שאלות קצרות לפני פתיחת טיקו.",
+        namePh: "שם פרטי (אופציונלי)",
+        dreams: [["עיר גלובלית", "עיר גלובלית"], ["ליד הים", "ליד הים"], ["מדינה חדשה", "מדינה חדשה"], ["custom", "מקום אחר…"]],
+        dreamCustomPh: "כתוב מקום",
+        q1Title: "איך מרגיש לך העבודה היום?", q1Sub: "בחר/י את האפשרות הקרובה ביותר.",
+        works: [["שחוק/ה ואבוד/ה", "שחוק/ה ואבוד/ה"], ["תקוע/ה בשגרה", "תקוע/ה בשגרה"], ["דליפת אנרגיה", "דליפת אנרגיה"], ["custom", "תחושה אחרת…"]],
+        workCustomPh: "כתוב תחושה",
+        q2Title: "עם איזה שותף יוצרים קשר?", q2Sub: "מכינים את הגשר הראשון.",
+        partners: [["שותף מיקוד וביצוע", "שותף מיקוד וביצוע"], ["שותף איזון והזדמנויות", "שותף איזון והזדמנויות"]],
+        entityPh: "חברה או גוף (אופציונלי)",
+        load1: "מנתח תשובות…", load2: "מכין טיוטה…",
+        mTitle: "התוכנית מוכנה",
+        mirror: (who, d, w, p, t) => `${who}רוצה <strong>${d}</strong>, אבל עכשיו <strong>${w}</strong>. הצעד הבא עם <strong>${p}${t}</strong>.`,
+        whoPrefix: n => `${n}, `,
+        row1: "מקום וקצב", row2: "שישה צירים", row3: "שימוש יחיד",
+        ctaNext: "המשך", ctaUnlock: "פתיחת טיקו", ctaGo: "מעבר לטיקו",
+        noteInit: "במכשיר בלבד • ללא חשבון", noteDone: "הופעל מקומית (tico_unlocked = 1)",
+        planTitle: "תוכנית טיקו ב-6 צירים", planMetaPrefix: "פעילה מקומית במכשיר.",
+        axes: { dream: "מקום וזהות", work: "עבודה ואנרגיה", partner: "שותף ופנייה", sleep: "שינה והתאוששות", boundaries: "זמן וגבולות", projects: "פרויקטים ובעלות" },
+        solutions: {
+          dream: { "עיר גלובלית": "50/10 עם השתקת התראות עד הצהריים.", "ליד הים": "בוקר שקט לפני משימה מרכזית.", "מדינה חדשה": "3 פריטים ניידים ללא תלות.", custom: "קיבוע המקום בראש טיקו." },
+          work: { "שחוק/ה ואבוד/ה": "משימה אחת קריטית היום.", "תקוע/ה בשגרה": "שינוי 30 הדקות הראשונות.", "דליפת אנרגיה": "סשן מיקוד לפני המייל.", custom: "חיבור התחושה לצעד הראשון." },
+          partner: { "שותף מיקוד וביצוע": "פתיח בשתי שורות ובקשה ברורה.", "שותף איזון והזדמנויות": "תקציר קצר עם מענה ב-3 נקודות." },
+          sleep: "מחזורי שינה של 90 דקות.", boundaries: "עד 3 סשנים עמוקים ביום.", projects: "גרסה לשיתוף לפני רעיון חדש." }
+        }
+      }
+    };
+
+    const state = { lang: "ar", name: "", dream: "", work: "", partner: "", entity: "" };
+    const keys = ["dream", "work", "partner"];
+    let step = 0;
+
+    const langSelect = document.getElementById("langSelect");
+    const back = document.getElementById("back");
+    const fill = document.getElementById("fill");
+    const btn = document.getElementById("btn");
+    const note = document.getElementById("note");
+    const dreamCustom = document.getElementById("dreamCustom");
+    const workCustom = document.getElementById("workCustom");
+
+    LANGS.forEach(l => {
+      const op = document.createElement("option");
+      op.value = l.code;
+      op.textContent = l.label;
+      langSelect.appendChild(op);
+    });
+
+    function getLangMeta(code) { return LANGS.find(x => x.code === code) || LANGS[0]; }
+
+    function renderOptions(containerId, items, key) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = items.map(([val, label]) => `
+        <button class="opt ${state[key] === val ? "on" : ""}" data-v="${val}">
+          <span>${label}</span><span class="chk"></span>
+        </button>
+      `).join("");
+      box.querySelectorAll(".opt").forEach(o => o.addEventListener("click", () => {
+        box.querySelectorAll(".opt").forEach(x => x.classList.remove("on"));
+        o.classList.add("on");
+        state[key] = o.dataset.v;
+        if (key === "dream") dreamCustom.classList.toggle("hide", state.dream !== "custom");
+        if (key === "work") workCustom.classList.toggle("hide", state.work !== "custom");
+        sync();
+      }));
+    }
+
+    function buildExtendedSolutions(currentState) {
+      const pack = (I18N[currentState.lang] || I18N.ar).solutions;
+      const dream = pack.dream[currentState.dream] || pack.dream.custom;
+      const work = pack.work[currentState.work] || pack.work.custom;
+      const partner = pack.partner[currentState.partner] || Object.values(pack.partner)[0];
+      const targetNote = currentState.entity ? ` (${currentState.entity})` : "";
+      return { dream, work, partner: `${partner}${targetNote}`, sleep: pack.sleep, boundaries: pack.boundaries, projects: pack.projects };
+    }
+
+    function renderSixAxes(record) {
+      const pack = I18N[(record && record.lang) || state.lang] || I18N.ar;
+      const s = (record && record.solutions) || {};
+      const order = ["dream", "work", "partner", "sleep", "boundaries", "projects"];
+      document.getElementById("axesGrid").innerHTML = order
+        .filter(k => Boolean(s[k]))
+        .map(k => `<div class="axis-card"><strong>${pack.axes[k]}</strong><span>${s[k]}</span></div>`)
+        .join("");
+      const who = record && record.name ? `${record.name} • ` : "";
+      document.getElementById("planMeta").textContent = `${who}${pack.planMetaPrefix}`;
+    }
+
+    function applyLang(code) {
+      const meta = getLangMeta(code);
+      const pack = I18N[code] || I18N.ar;
+      state.lang = code;
+      localStorage.setItem("tico_lang", code);
+      document.documentElement.lang = code;
+      document.documentElement.dir = meta.rtl ? "rtl" : "ltr";
+      document.title = pack.appName;
+      langSelect.value = code;
+
+      document.getElementById("q0Title").textContent = pack.q0Title;
+      document.getElementById("q0Sub").textContent = pack.q0Sub;
+      document.getElementById("name").placeholder = pack.namePh;
+      document.getElementById("dreamCustom").placeholder = pack.dreamCustomPh;
+      renderOptions("dreamOpts", pack.dreams, "dream");
+
+      document.getElementById("q1Title").textContent = pack.q1Title;
+      document.getElementById("q1Sub").textContent = pack.q1Sub;
+      document.getElementById("workCustom").placeholder = pack.workCustomPh;
+      renderOptions("workOpts", pack.works, "work");
+
+      document.getElementById("q2Title").textContent = pack.q2Title;
+      document.getElementById("q2Sub").textContent = pack.q2Sub;
+      document.getElementById("entity").placeholder = pack.entityPh;
+      renderOptions("partnerOpts", pack.partners, "partner");
+
+      document.getElementById("lTitle").textContent = pack.load1;
+      document.getElementById("lSub").textContent = state.entity || state.partner || pack.load2;
+      document.getElementById("mTitle").textContent = pack.mTitle;
+      document.getElementById("row1Label").textContent = pack.row1;
+      document.getElementById("row2Label").textContent = pack.row2;
+      document.getElementById("row3Label").textContent = pack.row3;
+      document.getElementById("planTitle").textContent = pack.planTitle;
+
+      if (step === 4) {
+        btn.innerHTML = `${pack.ctaUnlock} — <span class="ltr">$5.00</span>`;
+        note.textContent = NOTE_PAY_16[code] || NOTE_PAY_16.en;
+        const who = state.name ? pack.whoPrefix(state.name) : "";
+        const target = state.entity ? ` (${state.entity})` : "";
+        document.getElementById("mirror").innerHTML = pack.mirror(who, state.dream, state.work, state.partner, target);
+      } else if (step === 5) {
+        btn.textContent = pack.ctaGo;
+        note.textContent = pack.noteDone;
+        const saved = JSON.parse(localStorage.getItem("tico_onboarding") || "null");
+        renderSixAxes(saved || { ...state, solutions: buildExtendedSolutions(state) });
+      } else {
+        btn.textContent = pack.ctaNext;
+        note.textContent = pack.noteInit;
+      }
+    }
+
+    const show = id => {
+      document.querySelectorAll(".screen").forEach(x => x.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    };
+
+    const sync = () => {
+      if (step >= 4) { btn.disabled = false; return; }
+      const k = keys[step];
+      if (!state[k]) { btn.disabled = true; return; }
+      if (k === "dream" && state.dream === "custom") { btn.disabled = !dreamCustom.value.trim(); return; }
+      if (k === "work" && state.work === "custom") { btn.disabled = !workCustom.value.trim(); return; }
+      btn.disabled = false;
+    };
+
+    langSelect.addEventListener("change", () => applyLang(langSelect.value));
+    [dreamCustom, workCustom].forEach(i => i.addEventListener("input", sync));
+
+    back.addEventListener("click", () => {
+      if (step === 0 || step === 3) return;
+      if (step === 5) { step = 4; show("s4"); applyLang(state.lang); return; }
+      step = step === 4 ? 2 : step - 1;
+      show("s" + step);
+      btn.classList.remove("hide");
+      back.classList.toggle("hide", step === 0);
+      fill.style.width = ((step + 1) * 25) + "%";
+      applyLang(state.lang);
+      sync();
+    });
+
+    btn.addEventListener("click", () => {
+      const pack = I18N[state.lang] || I18N.ar;
+      if (step === 5) { location.href = "./index.html?unlocked=1"; return; }
+      if (step === 4) {
+        localStorage.setItem("tico_unlocked", "1");
+        if (PAYMENT_URL) { location.href = PAYMENT_URL; return; }
+        if (REDIRECT_MODE === "index") { location.href = "./index.html?unlocked=1"; return; }
+        const saved = JSON.parse(localStorage.getItem("tico_onboarding") || "null");
+        step = 5; show("s5"); fill.style.width = "100%";
+        renderSixAxes(saved);
+        applyLang(state.lang);
+        return;
+      }
+      if (step === 0) {
+        state.name = document.getElementById("name").value.trim();
+        if (state.dream === "custom") state.dream = dreamCustom.value.trim();
+      }
+      if (step === 1 && state.work === "custom") state.work = workCustom.value.trim();
+      if (step === 2) state.entity = document.getElementById("entity").value.trim();
+
+      if (step < 2) {
+        step++; show("s" + step); back.classList.remove("hide");
+        fill.style.width = ((step + 1) * 25) + "%";
+        applyLang(state.lang); sync();
+      } else {
+        const solutions = buildExtendedSolutions(state);
+        localStorage.setItem("tico_onboarding", JSON.stringify({ ...state, solutions }));
+        step = 3; show("s3"); back.classList.add("hide"); btn.classList.add("hide"); fill.style.width = "90%";
+        document.getElementById("lTitle").textContent = pack.load1;
+        document.getElementById("lSub").textContent = state.entity || state.partner || pack.load2;
+        setTimeout(() => { document.getElementById("lTitle").textContent = pack.load2; }, 900);
+        setTimeout(() => {
+          step = 4; show("s4"); back.classList.remove("hide"); btn.classList.remove("hide");
+          fill.style.width = "100%";
+          applyLang(state.lang);
+        }, 1800);
+      }
+    });
+
+    (function boot() {
+      const savedLang = localStorage.getItem("tico_lang") || "ar";
+      applyLang(savedLang);
+      const params = new URLSearchParams(location.search);
+      if (params.get("unlocked") === "1") localStorage.setItem("tico_unlocked", "1");
+      if (localStorage.getItem("tico_unlocked") === "1") {
+        const saved = JSON.parse(localStorage.getItem("tico_onboarding") || "null");
+        if (saved && saved.solutions) {
+          step = 5; show("s5"); back.classList.remove("hide"); fill.style.width = "100%";
+          btn.disabled = false;
+          applyLang(saved.lang || savedLang);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
