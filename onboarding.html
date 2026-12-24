@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tico — Stella Onboarding</title>
+  <style>
+    :root {
+      --bg-1: #0f1220;
+      --bg-2: #1c1836;
+      --bg-3: #2a214a;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #6ee7b7;
+      --accent-2: #f9a8d4;
+      --accent-text: #06281e;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-3), var(--bg-1) 70%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.08em; font-size: 0.95rem; }
+    .controls { display: flex; gap: 8px; }
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .progress-wrap {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(110, 231, 183, 0.16);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.45rem; line-height: 1.35; margin-bottom: 10px; }
+    p.desc { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 18px; }
+    .options { display: grid; gap: 10px; margin-bottom: 18px; }
+    .opt {
+      width: 100%;
+      text-align: start;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .opt.active {
+      border-color: var(--accent);
+      background: rgba(110, 231, 183, 0.18);
+      font-weight: 700;
+    }
+    .input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+    .paybox {
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.08);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .price { font-size: 1.8rem; font-weight: 800; color: var(--warn); margin-bottom: 6px; }
+    .actions { display: grid; gap: 10px; }
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top">
+      <div class="brand">TICO</div>
+      <div class="controls">
+        <button class="chip-btn" id="langBtn" type="button">EN</button>
+        <button class="chip-btn" id="resetBtn" type="button">↺</button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="bar"></div>
+    </div>
+    <div class="meta">
+      <span id="stageLabel"></span>
+      <span id="stepLabel"></span>
+    </div>
+    <div id="content"></div>
+    <div class="note" id="privacyNote"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "tico_stella_funnel_v1";
+    const PAYMENT_LINK = ""; // ضعي رابط الدفع المباشر ($1) هنا عند الجاهزية
+
+    const STEPS = [
+      { id: 1, stage: { ar: "البداية", en: "Start" }, type: "info", title: { ar: "رحلتك تبدأ بإيقاع أهدأ", en: "Your calm rhythm starts here" }, desc: { ar: "30 خطوة قصيرة لبناء تجربة تيكو الخاصة بك قبل فتح التطبيق.", en: "30 short steps to shape your personal Tico space before unlocking." } },
+      { id: 2, stage: { ar: "البداية", en: "Start" }, type: "input", field: "name", title: { ar: "ما الاسم الذي تحبين أن يناديكِ به تيكو؟", en: "What name should Tico use?" }, placeholder: { ar: "اكتبي اسمكِ", en: "Enter your name" } },
+      { id: 3, stage: { ar: "الهدف", en: "Goal" }, type: "choice", field: "goal", title: { ar: "ما أولويتكِ الأساسية الآن؟", en: "What matters most right now?" }, options: [
+        { v: "focus", ar: "التركيز العميق وإنجاز المهام", en: "Deep focus & task flow" },
+        { v: "routine", ar: "الروتين الصباحي والاتزان", en: "Morning routine & balance" },
+        { v: "sleep", ar: "تحسين النوم والراحة", en: "Better sleep & recovery" }
+      ]},
+      { id: 4, stage: { ar: "العمل", en: "Work" }, type: "choice", field: "workFeel", title: { ar: "كيف يبدو ضغط العمل في أغلب الأيام؟", en: "How does work feel on most days?" }, options: [
+        { v: "scattered", ar: "متشتت بين عدة مهام", en: "Scattered across tasks" },
+        { v: "steady", ar: "منتظم لكن يحتاج هدوءاً", en: "Steady, needs calm" },
+        { v: "intense", ar: "مكثف جداً", en: "Very intense" }
+      ]},
+      { id: 5, stage: { ar: "العمل", en: "Work" }, type: "choice", field: "workPace", title: { ar: "كم مدة جلسة التركيز المفضلة لكِ؟", en: "Preferred focus block length?" }, options: [
+        { v: "25", ar: "25 دقيقة", en: "25 minutes" },
+        { v: "45", ar: "45 دقيقة", en: "45 minutes" },
+        { v: "90", ar: "90 دقيقة", en: "90 minutes" }
+      ]},
+      { id: 6, stage: { ar: "العلاقات", en: "Bonds" }, type: "choice", field: "partnerChoice", title: { ar: "كيف تحبين مشاركة خططكِ اليومية؟", en: "How do you like sharing daily plans?" }, options: [
+        { v: "solo", ar: "بشكل فردي وخاص بالكامل", en: "Solo & strictly private" },
+        { v: "circle", ar: "مع شريك أو فرد مقرب", en: "With a partner or close one" },
+        { v: "team", ar: "مع فريق صغير", en: "With a small team" }
+      ]},
+      { id: 7, stage: { ar: "المكان", en: "Place" }, type: "input", field: "dreamCity", title: { ar: "ما المدينة التي تلهمكِ حالياً؟", en: "Which city inspires you right now?" }, placeholder: { ar: "مثال: كيوتو، ميلانو، بغداد", en: "e.g. Kyoto, Milan, Baghdad" } },
+      { id: 8, stage: { ar: "الإيقاع", en: "Rhythm" }, type: "choice", field: "morningMood", title: { ar: "كيف تبدئين صباحكِ غالباً؟", en: "How do mornings usually start?" }, options: [
+        { v: "coffee", ar: "فطور هادئ وقهوة", en: "Calm breakfast & coffee" },
+        { v: "stretch", ar: "حركة خفيفة وتمدد", en: "Light movement & stretch" },
+        { v: "rush", ar: "استعجال وتنبيهات", en: "Rushed & notifications" }
+      ]},
+      { id: 9, stage: { ar: "الإيقاع", en: "Rhythm" }, type: "choice", field: "soundscape", title: { ar: "أي صوت محيطي يريحكِ أكثر؟", en: "Which ambient sound calms you?" }, options: [
+        { v: "rain", ar: "مطر خفيف", en: "Soft rain" },
+        { v: "wind", ar: "نسيم هادئ", en: "Gentle breeze" },
+        { v: "silence", ar: "هدوء شبه تام", en: "Near silence" }
+      ]},
+      { id: 10, stage: { ar: "النوم", en: "Sleep" }, type: "choice", field: "sleepTarget", title: { ar: "كم دورة نوم (90 دقيقة) تستهدفين؟", en: "How many 90-min sleep cycles?" }, options: [
+        { v: "5", ar: "5 دورات (7.5 ساعات)", en: "5 cycles (7.5h)" },
+        { v: "6", ar: "6 دورات (9 ساعات)", en: "6 cycles (9h)" }
+      ]},
+      { id: 11, stage: { ar: "التخصيص", en: "Tune" }, type: "info", title: { ar: "نحن نضبط إيقاعكِ", en: "Tuning your cadence" }, desc: { ar: "تيكو يوازن بين المهام السريعة ومساحات الاستراحة دون إرهاق.", en: "Tico balances quick tasks with rest windows without clutter." } },
+      { id: 12, stage: { ar: "التخصيص", en: "Tune" }, type: "choice", field: "themeMode", title: { ar: "الوضع البصري المفضل", en: "Preferred visual mode" }, options: [
+        { v: "night", ar: "ليلي عميق", en: "Deep night" },
+        { v: "day", ar: "نهاري مشرق", en: "Bright day" }
+      ]},
+      { id: 13, stage: { ar: "التخصيص", en: "Tune" }, type: "choice", field: "reminderStyle", title: { ar: "أسلوب التذكير", en: "Reminder style" }, options: [
+        { v: "gentle", ar: "لمحة لطيفة", en: "Gentle nudge" },
+        { v: "clear", ar: "تنبيه واضح في الموعد", en: "Clear on-time alert" }
+      ]},
+      { id: 14, stage: { ar: "التركيز", en: "Focus" }, type: "choice", field: "distraction", title: { ar: "أكثر ما يقطع تركيزكِ", en: "Main focus interruption" }, options: [
+        { v: "social", ar: "الرسائل والمنصات", en: "Messages & feeds" },
+        { v: "overthink", ar: "تضخيم المهام", en: "Over-planning" }
+      ]},
+      { id: 15, stage: { ar: "التركيز", en: "Focus" }, type: "choice", field: "breakRule", title: { ar: "عند انتهاء الجلسة", en: "After a focus session" }, options: [
+        { v: "walk", ar: "الابتعاد عن الشاشة", en: "Step away from screen" },
+        { v: "water", ar: "ماء ونفس عميق", en: "Water & deep breath" }
+      ]},
+      { id: 16, stage: { ar: "العادات", en: "Habits" }, type: "choice", field: "habitCount", title: { ar: "كم عادة يومية تكفيكِ الآن؟", en: "Daily habits cap" }, options: [
+        { v: "2", ar: "عادتان فقط", en: "Just 2 habits" },
+        { v: "4", ar: "3 إلى 4 عادات", en: "3–4 habits" }
+      ]},
+      { id: 17, stage: { ar: "العادات", en: "Habits" }, type: "choice", field: "weekendMode", title: { ar: "إيقاع عطلة نهاية الأسبوع", en: "Weekend rhythm" }, options: [
+        { v: "free", ar: "حر بدون جدول", en: "Free & unscheduled" },
+        { v: "light", ar: "خفيف جداً", en: "Very light" }
+      ]},
+      { id: 18, stage: { ar: "اللغة", en: "Language" }, type: "choice", field: "dictionaryNeed", title: { ar: "هل تستفيدين من القاموس الثنائي؟", en: "Use the bilingual dictionary?" }, options: [
+        { v: "yes", ar: "نعم، أحياناً", en: "Yes, occasionally" },
+        { v: "no", ar: "نادراً", en: "Rarely" }
+      ]},
+      { id: 19, stage: { ar: "اللغة", en: "Language" }, type: "choice", field: "worldAtlas", title: { ar: "هل تحبين استكشاف العواصم والمدن؟", en: "Explore capitals & cities?" }, options: [
+        { v: "yes", ar: "نعم، أضيفها للإلهام", en: "Yes, for inspiration" },
+        { v: "no", ar: "أركّز على المهام فقط", en: "Focus on tasks only" }
+      ]},
+      { id: 20, stage: { ar: "الخصوصية", en: "Privacy" }, type: "info", title: { ar: "بياناتكِ تبقى على جهازكِ", en: "Stays on your device" }, desc: { ar: "لا نرفع يومياتكِ إلى خوادم عامة، ولا نضيف أزرار تصدير أو استيراد مزعجة في الواجهة.", en: "No public cloud journals and no cluttered export/import menus." } },
+      { id: 21, stage: { ar: "الخصوصية", en: "Privacy" }, type: "choice", field: "frictionPref", title: { ar: "تفضيل الدخول", en: "Sign-in preference" }, options: [
+        { v: "instant", ar: "دخول فوري بدون حساب", en: "Instant, no account" },
+        { v: "saved", ar: "حفظ محلي على المتصفح", en: "Local browser save" }
+      ]},
+      { id: 22, stage: { ar: "الالتزام", en: "Commit" }, type: "choice", field: "weeklyCheck", title: { ar: "مراجعة أسبوعية هادئة؟", en: "Calm weekly check-in?" }, options: [
+        { v: "yes", ar: "نعم، كل جمعة أو أحد", en: "Yes, once a week" },
+        { v: "no", ar: "لا، أفضل اليوم بيومه", en: "No, day by day" }
+      ]},
+      { id: 23, stage: { ar: "الالتزام", en: "Commit" }, type: "choice", field: "missedDay", title: { ar: "إذا فاتكِ يوم كامل", en: "If you miss a day" }, options: [
+        { v: "reset", ar: "أبدأ من اليوم التالي بلا ذنب", en: "Restart guilt-free" },
+        { v: "catchup", ar: "أؤجل غير الضروري", en: "Defer non-essentials" }
+      ]},
+      { id: 24, stage: { ar: "الخلاصة", en: "Summary" }, type: "info", title: { ar: "ملف إيقاعكِ جاهز", en: "Your profile is ready" }, desc: { ar: "سنفعّل لوحة تيكو المخصصة لكِ فور إتمام التفعيل.", en: "Your tailored Tico workspace activates right after unlock." } },
+      { id: 25, stage: { ar: "الخلاصة", en: "Summary" }, type: "choice", field: "tone", title: { ar: "نبرة الرسائل داخل التطبيق", en: "In-app tone" }, options: [
+        { v: "warm", ar: "دافئة ومختصرة", en: "Warm & concise" },
+        { v: "minimal", ar: "هادئة جداً", en: "Ultra minimal" }
+      ]},
+      { id: 26, stage: { ar: "الخلاصة", en: "Summary" }, type: "choice", field: "startView", title: { ar: "أول ما تريدين رؤيته", en: "First view on open" }, options: [
+        { v: "today", ar: "مهام اليوم", en: "Today's tasks" },
+        { v: "timer", ar: "مؤقت التركيز", en: "Focus timer" }
+      ]},
+      { id: 27, stage: { ar: "الاستعداد", en: "Ready" }, type: "info", title: { ar: "خطوتان قبل الفتح", en: "Two steps before unlock" }, desc: { ar: "تم حفظ اختياراتكِ محلياً وسيتم تمريرها تلقائياً إلى تيكو.", en: "Your selections are saved locally and passed to Tico." } },
+      { id: 28, stage: { ar: "الاستعداد", en: "Ready" }, type: "choice", field: "confirmPlan", title: { ar: "هل تناسبكِ هذه الإعدادات؟", en: "Does this setup fit?" }, options: [
+        { v: "yes", ar: "نعم، جاهزة للتفعيل", en: "Yes, ready to unlock" },
+        { v: "adjust", ar: "سأعدّلها لاحقاً داخل التطبيق", en: "I'll tweak inside Tico" }
+      ]},
+      { id: 29, stage: { ar: "التفعيل", en: "Unlock" }, type: "info", title: { ar: "الوصول الكامل إلى Tico", en: "Full access to Tico" }, desc: { ar: "تفعيل لمرة واحدة بقيمة $1 لفتح جميع الأدوات والخصائص.", en: "One-time $1 pass to unlock all tools and routines." } },
+      { id: 30, stage: { ar: "الدفع", en: "Paywall" }, type: "paywall", title: { ar: "تفعيل تيكو ($1)", en: "Unlock Tico ($1)" }, desc: { ar: "أتمّي الدفع لإطلاق التطبيق فوراً مع ربط إعداداتكِ.", en: "Complete payment to launch Tico with your profile." } }
+    ];
+
+    const defaultState = () => ({
+      lang: "ar",
+      step: 1,
+      paid: false,
+      answers: {
+        name: "",
+        goal: "focus",
+        workFeel: "steady",
+        workPace: "45",
+        partnerChoice: "solo",
+        dreamCity: "",
+        morningMood: "coffee",
+        soundscape: "rain",
+        sleepTarget: "6",
+        themeMode: "night",
+        reminderStyle: "gentle",
+        distraction: "social",
+        breakRule: "water",
+        habitCount: "2",
+        weekendMode: "free",
+        dictionaryNeed: "yes",
+        worldAtlas: "yes",
+        frictionPref: "instant",
+        weeklyCheck: "yes",
+        missedDay: "reset",
+        tone: "warm",
+        startView: "today",
+        confirmPlan: "yes"
+      }
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, answers: { ...defaultState().answers, ...(parsed.answers || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function goToApp() {
+      const params = new URLSearchParams({
+        unlocked: "1",
+        name: state.answers.name || "",
+        goal: state.answers.goal || "focus",
+        city: state.answers.dreamCity || "",
+        lang: state.lang
+      });
+      window.location.href = "./index.html?" + params.toString();
+    }
+
+    function render() {
+      const lang = state.lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "AR";
+      document.getElementById("privacyNote").textContent = lang === "ar"
+        ? "البيانات تُحفظ محلياً على جهازكِ فقط، والدخول للتطبيق يتطلب إتمام التفعيل."
+        : "Saved locally on your device only; app access requires completing unlock.";
+
+      const stepObj = STEPS.find(s => s.id === state.step) || STEPS[0];
+      document.getElementById("bar").style.width = `${(stepObj.id / STEPS.length) * 100}%`;
+      document.getElementById("stageLabel").textContent = stepObj.stage[lang];
+      document.getElementById("stepLabel").textContent = `${stepObj.id} / ${STEPS.length}`;
+
+      const content = document.getElementById("content");
+      let html = `<div class="badge">${lang === "ar" ? `الخطوة ${stepObj.id}` : `Step ${stepObj.id}`}</div>`;
+      html += `<h1>${stepObj.title[lang]}</h1>`;
+      if (stepObj.desc) html += `<p class="desc">${stepObj.desc[lang]}</p>`;
+
+      if (stepObj.type === "input") {
+        const val = state.answers[stepObj.field] || "";
+        html += `<input class="input" id="fieldInput" type="text" value="${val.replace(/"/g, "&quot;")}" placeholder="${stepObj.placeholder[lang]}" />`;
+      }
+
+      if (stepObj.type === "choice") {
+        const current = state.answers[stepObj.field];
+        html += `<div class="options">`;
+        for (const opt of stepObj.options) {
+          const active = current === opt.v ? "active" : "";
+          html += `<button type="button" class="opt ${active}" data-val="${opt.v}">${opt[lang]}</button>`;
+        }
+        html += `</div>`;
+      }
+
+      if (stepObj.type === "paywall") {
+        html += `
+          <div class="paybox">
+            <div class="price">$1.00</div>
+            <p class="desc" style="margin-bottom:0;">${lang === "ar"
+              ? "حالة التفعيل: " + (state.paid ? "مفعّل" : "بانتظار الدفع")
+              : "Unlock status: " + (state.paid ? "Unlocked" : "Payment required")}</p>
+          </div>
+        `;
+      }
+
+      html += `<div class="actions">`;
+      if (stepObj.type === "paywall") {
+        if (state.paid) {
+          html += `<button type="button" class="btn-primary" id="openAppBtn">${lang === "ar" ? "دخول تطبيق تيكو" : "Open Tico"}</button>`;
+        } else {
+          html += `<button type="button" class="btn-primary" id="payBtn">${lang === "ar" ? "متابعة للدفع ($1)" : "Continue to $1 Checkout"}</button>`;
+        }
+      } else {
+        html += `<button type="button" class="btn-primary" id="nextBtn">${lang === "ar" ? "متابعة" : "Continue"}</button>`;
+      }
+      if (stepObj.id > 1) {
+        html += `<button type="button" class="btn-secondary" id="backBtn">${lang === "ar" ? "رجوع" : "Back"}</button>`;
+      }
+      html += `</div>`;
+
+      content.innerHTML = html;
+
+      content.querySelectorAll(".opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.answers[stepObj.field] = btn.dataset.val;
+          saveState();
+          render();
+        });
+      });
+
+      const inputEl = document.getElementById("fieldInput");
+      if (inputEl) {
+        inputEl.addEventListener("input", e => {
+          state.answers[stepObj.field] = e.target.value.trim();
+          saveState();
+        });
+      }
+
+      const nextBtn = document.getElementById("nextBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          state.step = Math.min(STEPS.length, state.step + 1);
+          saveState();
+          render();
+        });
+      }
+
+      const backBtn = document.getElementById("backBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          state.step = Math.max(1, state.step - 1);
+          saveState();
+          render();
+        });
+      }
+
+      const payBtn = document.getElementById("payBtn");
+      if (payBtn) {
+        payBtn.addEventListener("click", () => {
+          if (PAYMENT_LINK) {
+            window.location.href = PAYMENT_LINK;
+          } else {
+            alert(lang === "ar"
+              ? "أضيفي رابط بوابة الدفع ($1) داخل PAYMENT_LINK لتفعيل الدفع الحقيقي."
+              : "Set PAYMENT_LINK to your $1 checkout URL to enable live payment.");
+          }
+        });
+      }
+
+      const openAppBtn = document.getElementById("openAppBtn");
+      if (openAppBtn) {
+        openAppBtn.addEventListener("click", goToApp);
+      }
+    }
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = defaultState();
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
